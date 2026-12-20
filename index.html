@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BDB Brechó</title>
+<meta name="description" content="BDB Brechó: roupas originais e seminovas, pensando em quem quer fugir do padrão.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='42' text-anchor='middle' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='28' fill='%23F4F4F2'%3Ebdb%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #000000;outline-offset:3px}
+.dark a:focus-visible,.dark button:focus-visible,.dark input:focus-visible{outline-color:#F4F4F2}
+.tile{background:#ECECE8;color:#000000}
+.tile:hover{background:#000000;color:#F4F4F2}
+.tile:focus-visible{outline-offset:-3px}
+.card .thumb{background:#ECECE8}
+.card:hover .thumb{background:#000000}
+.card:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.art{filter:url(#xr)}
+.tile:hover .art,.card:hover .art{filter:url(#xr) invert(1)}
+.k-black{color:#000000;--ln:#F4F4F2;--in:#3A3A38}
+.k-gray{color:#8E8E8A;--ln:#000000;--in:#4A4A47;--ol:#000000}
+.k-white{color:#F4F4F2;--ln:#000000;--in:#BDBDB8;--ol:#000000}
+.pill{min-width:56px;min-height:48px;padding:0 14px;border:2px solid #000000;border-radius:0;background:transparent;color:#000000;font-family:inherit;font-size:18px;cursor:pointer}
+.pill:hover{background:#ECECE8}
+.pill.on,.pill.on:hover{background:#000000;color:#F4F4F2}
+.pill.off,.pill.off:hover{border-style:dashed;border-color:#4A4A47;background:transparent;color:#4A4A47;text-decoration:line-through;cursor:not-allowed}
+.shot{display:flex;flex-direction:column;gap:6px;padding:0;border:0;background:transparent;color:#000000;font-family:inherit;font-size:15px;cursor:pointer;text-align:center}
+.shot .box{background:#ECECE8;border:2px solid transparent;display:flex;align-items:center;justify-content:center;aspect-ratio:4 / 5;overflow:hidden}
+.shot:hover .box{border-color:#4A4A47}
+.shot.on .box{border-color:#000000}
+.buy{background:#000000;color:#F4F4F2}
+.buy:hover{background:#2A2A28}
+.gal{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:start}
+.gal .strip{display:flex;flex-direction:column;gap:12px;order:1}
+.gal .main{order:2}
+@media (max-width:640px){.gal{grid-template-columns:minmax(0,1fr)}.gal .strip{flex-direction:row;order:2}.gal .strip .shot{flex:1 1 0;min-width:0}.gal .main{order:1}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+<defs>
+<filter id="xr" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="2" result="w"/>
+<feDisplacementMap in="SourceGraphic" in2="w" scale="3" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="1" seed="11" result="s"/>
+<feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -16 0 0 0 12.6" result="m"/>
+<feComposite in="d" in2="m" operator="in"/>
+</filter>
+<filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  18 0 0 0 -12.8"/>
+</filter>
+<filter id="grainW" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="2" seed="5"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.957  0 0 0 0 0.957  0 0 0 0 0.949  18 0 0 0 -12.4"/>
+</filter>
+<filter id="streak" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.003 0.7" numOctaves="1" seed="9"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  16 0 0 0 -11.4"/>
+</filter>
+<filter id="streakW" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.003 0.7" numOctaves="1" seed="9"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0.957  0 0 0 0 0.957  0 0 0 0 0.949  16 0 0 0 -11.4"/>
+</filter>
+
+<symbol id="g-tee" viewBox="0 0 300 400">
+<path d="M96 62 L54 80 L16 138 L54 166 L76 140 L76 332 L224 332 L224 140 L246 166 L284 138 L246 80 L204 62 Q150 112 96 62 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M101 68 Q150 117 199 68" fill="none" style="stroke:var(--ln);stroke-width:5"/>
+<path d="M24 127 L60 153 M276 127 L240 153 M76 314 H224" fill="none" style="stroke:var(--ln);stroke-width:2.5"/>
+</symbol>
+<symbol id="g-teeprint" viewBox="0 0 300 400">
+<use href="#g-tee" width="300" height="400"/>
+<text x="150" y="212" text-anchor="middle" style="font-family:'Special Elite','Courier New',monospace;font-size:34px;fill:var(--ln)">bdb</text>
+</symbol>
+<symbol id="g-tee-s" viewBox="0 0 300 400">
+<path d="M122 74 Q152 58 184 72 L206 90 L240 150 L206 174 L186 142 L182 332 L120 332 L124 150 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M122 74 Q152 60 184 72" fill="none" style="stroke:var(--ln);stroke-width:5"/>
+<path d="M120 314 H182 M232 140 L199 164" fill="none" style="stroke:var(--ln);stroke-width:2.5"/>
+</symbol>
+
+<symbol id="g-hood" viewBox="0 -28 300 400">
+<path d="M104 74 L60 92 L22 280 L68 290 L82 190 L82 318 L218 318 L218 190 L232 290 L278 280 L240 92 L196 74 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M100 78 Q92 22 150 20 Q208 22 200 78 Q150 112 100 78 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M114 74 Q150 106 186 74 Q182 44 150 40 Q118 44 114 74 Z" style="fill:var(--in)"/>
+<path d="M136 98 L134 150 M164 98 L166 150" fill="none" style="stroke:var(--ln);stroke-width:3"/>
+<path d="M108 246 L192 246 L206 298 L94 298 Z M82 304 H218 M24 268 L70 278 M276 268 L230 278" fill="none" style="stroke:var(--ln);stroke-width:2.5;stroke-linejoin:round"/>
+</symbol>
+<symbol id="g-hood-s" viewBox="0 -30 300 400">
+<path d="M118 88 Q150 74 184 88 L184 318 L118 318 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M170 90 Q222 76 212 42 Q198 8 150 20 Q112 32 118 86 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M128 78 Q124 48 148 38 Q132 56 134 84 Z" style="fill:var(--in)"/>
+<path d="M142 94 L182 94 L224 268 L184 284 L154 192 Z" fill="currentColor" style="stroke:var(--ln);stroke-width:3;stroke-linejoin:round"/>
+<path d="M118 304 H184 M192 266 L222 258" fill="none" style="stroke:var(--ln);stroke-width:2.5"/>
+</symbol>
+
+<symbol id="g-pants" viewBox="0 0 300 400">
+<path d="M92 36 L208 36 L232 366 L160 366 L150 160 L140 366 L68 366 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M90 62 H210 M150 62 V150 M112 36 V68 M132 36 V68 M168 36 V68 M188 36 V68 M71 346 H141 M159 346 H229" fill="none" style="stroke:var(--ln);stroke-width:3"/>
+<path d="M88 196 H126 V250 H88 Z M88 212 H126 M174 196 H212 V250 H174 Z M174 212 H212" fill="none" style="stroke:var(--ln);stroke-width:2.5;stroke-linejoin:round"/>
+</symbol>
+<symbol id="g-pants-s" viewBox="0 0 300 400">
+<path d="M126 36 L180 36 L190 366 L122 366 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M180 192 L206 198 V250 L184 254 Z" fill="currentColor" style="stroke:var(--ln);stroke-width:2.5;stroke-linejoin:round"/>
+<path d="M126 62 H180 M124 346 H190 M132 70 Q154 104 176 76" fill="none" style="stroke:var(--ln);stroke-width:3"/>
+</symbol>
+
+<symbol id="g-shorts" viewBox="0 0 300 400">
+<g transform="translate(-22.5 19.5) scale(1.15)">
+<path d="M90 64 L210 64 L236 250 L160 250 L150 132 L140 250 L64 250 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M87 90 H213 M150 90 V130 M90 92 Q118 110 114 152 M210 92 Q182 110 186 152 M67 232 H141 M159 232 H233" fill="none" style="stroke:var(--ln);stroke-width:3"/>
+<path d="M132 76 Q140 108 136 126 M168 76 Q160 108 164 126" fill="none" style="stroke:var(--ln);stroke-width:2.5"/>
+</g>
+</symbol>
+<symbol id="g-shorts-s" viewBox="0 0 300 400">
+<g transform="translate(-22.5 19.5) scale(1.15)">
+<path d="M122 64 L182 64 L192 250 L120 250 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M122 90 H182 M121 232 H191 M128 98 Q152 128 176 100" fill="none" style="stroke:var(--ln);stroke-width:3"/>
+</g>
+</symbol>
+
+<symbol id="g-jacket" viewBox="0 0 300 400">
+<path d="M108 62 L64 80 L30 300 L72 310 L88 160 L88 332 L212 332 L212 160 L228 310 L270 300 L236 80 L192 62 L150 88 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M108 62 L150 88 L126 118 L90 84 Z M192 62 L150 88 L174 118 L210 84 Z" fill="currentColor" style="stroke:var(--ln);stroke-width:3;stroke-linejoin:round"/>
+<path d="M150 88 V332 M88 308 H212 M100 146 H138 V182 H100 Z M100 158 H138 M162 146 H200 V182 H162 Z M162 158 H200 M31 286 L73 296 M269 286 L227 296" fill="none" style="stroke:var(--ln);stroke-width:2.5;stroke-linejoin:round"/>
+<circle cx="150" cy="150" r="4" style="fill:var(--ln)"/><circle cx="150" cy="200" r="4" style="fill:var(--ln)"/><circle cx="150" cy="250" r="4" style="fill:var(--ln)"/><circle cx="150" cy="300" r="4" style="fill:var(--ln)"/>
+</symbol>
+<symbol id="g-jacket-s" viewBox="0 0 300 400">
+<path d="M118 70 Q152 56 186 70 L186 332 L118 332 Z" fill="currentColor" style="stroke:var(--ol,none);stroke-width:3;stroke-linejoin:round"/>
+<path d="M118 70 L150 96 L186 70 L172 62 Q152 70 130 62 Z" fill="currentColor" style="stroke:var(--ln);stroke-width:3;stroke-linejoin:round"/>
+<path d="M140 80 L182 80 L228 290 L184 304 L154 186 Z" fill="currentColor" style="stroke:var(--ln);stroke-width:3;stroke-linejoin:round"/>
+<path d="M118 308 H186 M192 282 L226 274" fill="none" style="stroke:var(--ln);stroke-width:2.5"/>
+</symbol>
+</defs>
+</svg>
+<div id="app" style="box-sizing:border-box;background:#F4F4F2;color:#000000;font-family:'Special Elite','Courier New',Courier,monospace;font-size:18px;line-height:1.45"></div>
+<noscript>Este site precisa do JavaScript ligado para mostrar as peças.</noscript>
+<script>
+/* ===== CONFIGURAÇÃO: o que você pode trocar ===== */
+var WHATSAPP  = "";          // seu número com DDD, ex.: "(11) 91234-5678"
+var INSTAGRAM = "bdbbrecho"; // perfil do instagram, sem o @
+var TEXTURA   = 0.5;         // 0 = sem textura, 1 = textura forte
+
+/* ===== PEÇAS (exemplo: troque pelas peças reais) ===== */
+var PRODUCTS = [
+  { id: 'jaqueta', cat: 'jaquetas', name: 'jaqueta jeans', sym: 'g-jacket', side: 'g-jacket-s', k: 'k-gray', sizes: ['P', 'M', 'G', 'GG'], off: ['GG'] },
+  { id: 'camiseta-estampada', cat: 'camisetas', name: 'camiseta estampada', sym: 'g-teeprint', side: 'g-tee-s', k: 'k-black', sizes: ['P', 'M', 'G', 'GG'], off: [] },
+  { id: 'calca', cat: 'calças', name: 'calça cargo', sym: 'g-pants', side: 'g-pants-s', k: 'k-black', sizes: ['38', '40', '42', '44'], off: ['44'] },
+  { id: 'bermuda', cat: 'bermudas', name: 'bermuda jeans', sym: 'g-shorts', side: 'g-shorts-s', k: 'k-gray', sizes: ['38', '40', '42', '44'], off: ['38'] },
+  { id: 'moletom', cat: 'moletons', name: 'moletom vintage', sym: 'g-hood', side: 'g-hood-s', k: 'k-black', sizes: ['P', 'M', 'G', 'GG'], off: ['P'] },
+  { id: 'camiseta-lisa', cat: 'camisetas', name: 'camiseta lisa', sym: 'g-tee', side: 'g-tee-s', k: 'k-white', sizes: ['P', 'M', 'G', 'GG'], off: ['M'] }
+];
+var CATS = [
+  { key: 'camisetas', sym: 'g-tee' }, { key: 'calças', sym: 'g-pants' }, { key: 'bermudas', sym: 'g-shorts' },
+  { key: 'moletons', sym: 'g-hood' }, { key: 'jaquetas', sym: 'g-jacket' }
+];
+
+/* ===== CÓDIGO DO SITE ===== */
+(function () {
+  var S = { view: 'home', cat: null, pid: null, size: null, shot: 0 };
+  var app = document.getElementById('app');
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var H = "font-family:Unbounded,'Arial Black',sans-serif";
+
+  var digits = String(WHATSAPP || '').replace(/\D/g, '');
+  var num = digits ? (digits.length >= 12 && digits.indexOf('55') === 0 ? digits : '55' + digits) : '';
+  var local = num.slice(2);
+  var waLabel = local.length === 11 ? '(' + local.slice(0, 2) + ') ' + local.slice(2, 7) + '-' + local.slice(7)
+    : local.length === 10 ? '(' + local.slice(0, 2) + ') ' + local.slice(2, 6) + '-' + local.slice(6)
+    : (local || '[seu número]');
+  var wa = function (m) { return 'https://wa.me/' + num + '?text=' + encodeURIComponent(m); };
+  var ig = String(INSTAGRAM || 'bdbbrecho').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[\/?].*$/, '') || 'bdbbrecho';
+  var igUrl = 'https://www.instagram.com/' + ig, igLabel = '@' + ig;
+  var waGeral = wa('Oi! Vim pelo site do BDB Brechó e quero saber mais.');
+  var op = function (k) { return Math.round(Math.min(1, TEXTURA * k) * 100) / 100; };
+
+  var art = function (cls, sym, style, vb, label) {
+    return '<svg class="art ' + cls + '" ' + (label ? 'role="img" aria-label="' + esc(label) + '"' : 'aria-hidden="true" focusable="false"') +
+      ' viewBox="' + (vb || '0 0 300 400') + '" style="' + style + '"><use href="#' + sym + '" width="300" height="400"/></svg>';
+  };
+
+  function header() {
+    var link = 'display:inline-block;padding:14px 2px';
+    return '<div id="topo" class="dark" style="background:#000000;color:#F4F4F2;font-size:15px"><div style="max-width:1240px;margin:0 auto;padding:10px 28px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px"><span>roupas originais e seminovas</span><span>criada em 2026</span></div></div>' +
+    '<header style="border-bottom:1px solid #000000"><div style="max-width:1240px;margin:0 auto;padding:14px 28px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 28px">' +
+    '<a href="#topo" data-act="nav" data-to="topo" data-reset="1" aria-label="bdb brechó, página inicial" style="display:inline-flex;align-items:baseline;gap:8px;padding:8px 0"><span style="' + H + ';font-weight:900;font-size:32px;letter-spacing:-.04em;line-height:1">bdb</span><span style="font-size:20px;line-height:1">brechó</span></a>' +
+    '<nav style="display:flex;flex-wrap:wrap;align-items:center;gap:0 20px;' + H + ';font-weight:700;font-size:13px">' +
+    '<a href="#novidades" data-act="nav" data-to="novidades" data-reset="1" style="' + link + '">novidades</a>' +
+    '<a href="#categorias" data-act="nav" data-to="categorias" style="' + link + '">categorias</a>' +
+    '<a href="#sobre" data-act="nav" data-to="sobre" style="' + link + '">sobre</a>' +
+    '<a href="' + esc(waGeral) + '" target="_blank" rel="noopener" style="' + link + '">whatsapp</a>' +
+    '</nav></div></header>';
+  }
+
+  function home() {
+    var shown = S.cat ? PRODUCTS.filter(function (p) { return p.cat === S.cat; }) : PRODUCTS;
+    var tiles = CATS.map(function (c) {
+      return '<a class="tile" href="#novidades" data-act="cat" data-cat="' + esc(c.key) + '" aria-label="ver ' + esc(c.key) + '" style="flex:1 1 150px;min-width:0;box-sizing:border-box;padding:28px 20px 22px;display:flex;flex-direction:column;align-items:center;gap:18px">' +
+        art('k-black', c.sym, 'width:62%;height:auto') + '<span style="' + H + ';font-weight:700;font-size:15px">' + esc(c.key) + '</span></a>';
+    }).join('');
+    var cards = shown.map(function (p) {
+      return '<a class="card" href="#" data-act="open" data-id="' + p.id + '" aria-label="ver a peça ' + esc(p.name) + '" style="min-width:0;display:flex;flex-direction:column;gap:14px">' +
+        '<div class="thumb" style="position:relative;width:100%;aspect-ratio:4 / 5;display:flex;align-items:center;justify-content:center;overflow:hidden">' + art(p.k, p.sym, 'width:64%;height:auto') + '</div>' +
+        '<h3 style="margin:0;font-weight:400;font-size:21px;line-height:1.2">' + esc(p.name) + '</h3>' +
+        '<div style="display:flex;align-items:baseline;gap:10px;font-size:16px"><span style="color:#4A4A47">tam. [tamanho]</span><span aria-hidden="true" style="flex:1 1 16px;min-width:16px;border-bottom:2px dotted #000000"></span><span style="white-space:nowrap">R$ [preço]</span></div></a>';
+    }).join('');
+    var side = S.cat
+      ? '<a href="#novidades" data-act="nav" data-to="novidades" data-reset="1" style="display:inline-block;padding:14px 0;font-size:20px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px">ver todas as peças</a>'
+      : '<p style="margin:0;font-size:20px;color:#4A4A47;text-wrap:balance">tudo aqui existe uma vez só.</p>';
+    var h2 = 'margin:0;' + H + ';font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.02em';
+    var col = 'flex:1 1 260px;min-width:0;border-top:1px solid #F4F4F2;padding-top:20px';
+    var h3 = 'margin:0 0 12px;' + H + ';font-weight:700;font-size:17px;line-height:1.25';
+    var p3 = 'margin:0;max-width:340px;color:#DCDCD8';
+    return '' +
+    '<section style="position:relative;overflow:hidden"><svg aria-hidden="true" focusable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"><rect width="100%" height="100%" filter="url(#grain)" opacity="' + op(0.7) + '"/><rect width="100%" height="100%" filter="url(#streak)" opacity="' + op(0.45) + '"/></svg>' +
+    '<div style="position:relative;max-width:1240px;margin:0 auto;padding:80px 28px 96px;display:flex;flex-wrap:wrap;align-items:center;gap:56px 56px">' +
+    '<div style="flex:1 1 440px;min-width:0"><p style="margin:0 0 4px;font-size:20px;color:#4A4A47">criada em 2026</p><p style="margin:0 0 36px;font-size:20px;color:#4A4A47">roupas originais e seminovas</p>' +
+    '<h1 style="margin:0;font-weight:400;font-size:clamp(34px,4.8vw,64px);line-height:1.12">pensando em quem quer fugir do padrão.</h1>' +
+    '<p style="margin:28px 0 0;max-width:440px;font-size:20px">peças únicas, escolhidas com cuidado. cada uma existe uma vez só.</p>' +
+    '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:40px">' +
+    '<a href="#novidades" data-act="nav" data-to="novidades" data-reset="1" style="display:inline-flex;align-items:center;min-height:54px;padding:0 28px;background:#000000;color:#F4F4F2;' + H + ';font-weight:700;font-size:14px">ver novidades</a>' +
+    '<a href="#categorias" data-act="nav" data-to="categorias" style="display:inline-block;padding:14px 0;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px">ver categorias</a></div></div>' +
+    '<div style="flex:1 1 380px;min-width:0"><div style="position:relative;width:100%;aspect-ratio:4 / 5;background:#ECECE8;display:flex;align-items:center;justify-content:center;overflow:hidden">' +
+    art('', 'g-hood', 'width:70%;height:auto;color:#000000;--ln:#F4F4F2;--in:#3A3A38') +
+    '<span style="position:absolute;left:16px;top:16px;background:#000000;color:#F4F4F2;padding:6px 12px;font-size:15px">peça única</span></div></div></div></section>' +
+
+    '<section id="categorias"><div style="max-width:1240px;margin:0 auto;padding:80px 28px 104px"><h2 style="margin:0 0 40px;' + H + ';font-weight:900;font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.02em">categorias</h2><div style="display:flex;flex-wrap:wrap;gap:16px">' + tiles + '</div></div></section>' +
+
+    '<section id="novidades" style="border-top:1px solid #000000"><div style="max-width:1240px;margin:0 auto;padding:88px 28px 104px">' +
+    '<div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:48px"><h2 style="' + h2 + '">' + esc(S.cat || 'novidades') + '</h2>' + side + '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:48px 24px">' + cards + '</div>' +
+    '<div style="margin-top:56px"><a href="' + esc(igUrl) + '" target="_blank" rel="noopener" style="display:inline-block;padding:14px 0;font-size:20px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px">ver mais peças no instagram</a></div></div></section>' +
+
+    '<section id="sobre" class="dark" style="position:relative;overflow:hidden;background:#000000;color:#F4F4F2"><svg aria-hidden="true" focusable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"><rect width="100%" height="100%" filter="url(#grainW)" opacity="' + op(0.8) + '"/><rect width="100%" height="100%" filter="url(#streakW)" opacity="' + op(0.45) + '"/></svg>' +
+    '<div style="position:relative;max-width:1240px;margin:0 auto;padding:112px 28px 104px"><h2 style="margin:0 0 80px;max-width:820px;font-weight:400;font-size:clamp(30px,4.4vw,56px);line-height:1.15">roupa que já viveu uma história, escolhida pra você viver a sua.</h2><div style="display:flex;flex-wrap:wrap;gap:40px">' +
+    '<div style="' + col + '"><h3 style="' + h3 + '">originais e seminovas</h3><p style="' + p3 + '">roupa de verdade, que já foi usada e continua boa.</p></div>' +
+    '<div style="' + col + '"><h3 style="' + h3 + '">qualidade conferida</h3><p style="' + p3 + '">a gente seleciona e confere cada peça antes de ela ir pra loja.</p></div>' +
+    '<div style="' + col + '"><h3 style="' + h3 + '">estilo de rua</h3><p style="' + p3 + '">feito pra quem é jovem e não quer vestir igual a todo mundo.</p></div></div></div></section>' +
+
+    '<section><div style="max-width:1240px;margin:0 auto;padding:88px 28px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:40px 56px"><h2 style="flex:1 1 420px;min-width:0;margin:0;' + H + ';font-weight:900;font-size:clamp(28px,3.6vw,46px);line-height:1.1;letter-spacing:-.02em">chegou peça nova? você fica sabendo primeiro.</h2>' +
+    '<form style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:10px"><label for="email" style="font-size:18px">seu e-mail</label><div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px"><input id="email" type="email" style="flex:1 1 220px;min-width:0;box-sizing:border-box;min-height:54px;padding:0 4px;border:0;border-bottom:2px solid #000000;border-radius:0;background:transparent;color:#000000;font-family:inherit;font-size:20px"><button type="button" style="min-height:54px;padding:0 28px;background:#000000;color:#F4F4F2;border:0;border-radius:0;' + H + ';font-weight:700;font-size:14px;cursor:pointer">entrar na lista</button></div></form></div></section>';
+  }
+
+  function detail() {
+    var cur = PRODUCTS.filter(function (p) { return p.id === S.pid; })[0] || PRODUCTS[0];
+    var defs = [{ label: 'frente', sym: cur.sym, zoom: false }, { label: 'lado', sym: cur.side, zoom: false }, { label: 'detalhe', sym: cur.sym, zoom: true }];
+    var vb = function (s) { return s.zoom ? '70 30 160 200' : '0 0 300 400'; };
+    var wd = function (s) { return s.zoom ? 'width:100%;height:auto' : 'width:64%;height:auto'; };
+    var m = defs[S.shot];
+    var main = art(cur.k, m.sym, wd(m), vb(m), cur.name + ', vista ' + m.label + ' (ilustração de exemplo)');
+    var thumbs = defs.map(function (s, i) {
+      return '<button type="button" class="shot ' + (i === S.shot ? 'on' : '') + '" data-act="shot" data-i="' + i + '" aria-pressed="' + (i === S.shot) + '" aria-label="ver ' + s.label + '"><span class="box">' + art(cur.k, s.sym, wd(s), vb(s)) + '</span><span>' + s.label + '</span></button>';
+    }).join('');
+    var pills = cur.sizes.map(function (z) {
+      var off = cur.off.indexOf(z) >= 0, on = !off && z === S.size;
+      return '<button type="button" class="pill ' + (off ? 'off' : (on ? 'on' : '')) + '" data-act="size" data-z="' + esc(z) + '"' + (off ? ' disabled' : '') + ' aria-pressed="' + on + '">' + esc(z) + '</button>';
+    }).join('');
+    var msg = 'Oi! Quero comprar a peça ' + cur.name + (S.size ? ', tamanho ' + S.size : '') + '. Vi no site do BDB Brechó.';
+    var row = 'display:flex;align-items:baseline;gap:10px';
+    var dots = '<span aria-hidden="true" style="flex:1 1 16px;min-width:16px;border-bottom:2px dotted #000000"></span>';
+    return '<section><div style="max-width:1240px;margin:0 auto;padding:32px 28px 104px">' +
+    '<a href="#novidades" data-act="nav" data-to="novidades" style="display:inline-block;padding:12px 0;font-size:18px;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px">voltar para a loja</a>' +
+    '<div style="display:flex;flex-wrap:wrap;gap:48px 56px;margin-top:24px;align-items:flex-start">' +
+    '<div class="gal" style="flex:1 1 480px;min-width:0"><div class="main" style="width:100%;aspect-ratio:4 / 5;background:#ECECE8;display:flex;align-items:center;justify-content:center;overflow:hidden">' + main + '</div><div class="strip">' + thumbs + '</div></div>' +
+    '<div style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:28px">' +
+    '<div><h1 style="margin:0;' + H + ';font-weight:900;font-size:clamp(30px,3.6vw,48px);line-height:1.05;letter-spacing:-.02em">' + esc(cur.name) + '</h1><p style="margin:16px 0 0;font-size:26px">R$ [preço]</p><p style="margin:8px 0 0;color:#4A4A47">peça única. tudo aqui existe uma vez só.</p></div>' +
+    '<div><div id="tamanho-rotulo" style="margin-bottom:12px;font-size:18px">tamanho</div><div role="group" aria-labelledby="tamanho-rotulo" style="display:flex;flex-wrap:wrap;gap:10px">' + pills + '</div><p style="margin:12px 0 0;font-size:16px;color:#4A4A47">tamanho riscado: não tem mais.</p></div>' +
+    '<div style="display:flex;flex-direction:column;gap:12px;font-size:17px"><div style="' + row + '"><span>estado</span>' + dots + '<span style="text-align:right">[seminova ou original]</span></div><div style="' + row + '"><span>medidas</span>' + dots + '<span style="text-align:right">[largura x comprimento]</span></div></div>' +
+    '<div style="display:flex;flex-direction:column;gap:12px"><a class="buy" href="' + esc(wa(msg)) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:62px;padding:0 24px;' + H + ';font-weight:700;font-size:15px;text-align:center">comprar pelo whatsapp</a><p style="margin:0;font-size:16px;color:#4A4A47">você escolhe o tamanho aqui e a conversa abre no whatsapp, com a peça e o tamanho já escritos.</p></div>' +
+    '</div></div></div></section>';
+  }
+
+  function footer() {
+    var lk = 'display:inline-block;padding:9px 0';
+    var cats = CATS.map(function (c) { return '<a href="#novidades" data-act="cat" data-cat="' + esc(c.key) + '" style="' + lk + '">' + esc(c.key) + '</a>'; }).join('');
+    return '<footer class="dark" style="position:relative;overflow:hidden;background:#000000;color:#F4F4F2"><svg aria-hidden="true" focusable="false" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none"><rect width="100%" height="100%" filter="url(#grainW)" opacity="' + op(0.6) + '"/></svg>' +
+    '<div style="position:relative;max-width:1240px;margin:0 auto;padding:72px 28px 32px;display:flex;flex-wrap:wrap;gap:48px 40px">' +
+    '<div style="flex:2 1 300px;min-width:0"><div style="display:flex;align-items:baseline;gap:8px"><span style="' + H + ';font-weight:900;font-size:40px;letter-spacing:-.04em;line-height:1">bdb</span><span style="font-size:24px;line-height:1">brechó</span></div><p style="margin:20px 0 0;max-width:340px;color:#DCDCD8">roupas originais e seminovas, pensando em quem quer fugir do padrão.</p></div>' +
+    '<div style="flex:1 1 160px;min-width:0;display:flex;flex-direction:column"><div style="margin-bottom:8px;color:#B9B9B5;font-size:16px">loja</div><a href="#novidades" data-act="nav" data-to="novidades" data-reset="1" style="' + lk + '">novidades</a>' + cats + '</div>' +
+    '<div style="flex:1 1 220px;min-width:0;display:flex;flex-direction:column"><div style="margin-bottom:8px;color:#B9B9B5;font-size:16px">contato</div><a href="' + esc(igUrl) + '" target="_blank" rel="noopener" style="' + lk + '">instagram: ' + esc(igLabel) + '</a><a href="' + esc(waGeral) + '" target="_blank" rel="noopener" style="' + lk + '">whatsapp: ' + esc(waLabel) + '</a><span style="padding:9px 0">e-mail: [seu e-mail]</span></div></div>' +
+    '<div style="position:relative;max-width:1240px;margin:0 auto;padding:0 28px 32px;color:#B9B9B5;font-size:15px">criada em 2026</div></footer>';
+  }
+
+  function render() { app.innerHTML = header() + (S.view === 'produto' ? detail() : home()) + footer(); }
+  function scrollToId(id) {
+    requestAnimationFrame(function () {
+      var el = id && document.getElementById(id);
+      if (el && el.scrollIntoView) el.scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
+    });
+  }
+  function go(patch, id) { for (var k in patch) S[k] = patch[k]; render(); scrollToId(id); }
+  function refocus(sel) { var el = document.querySelector(sel); if (el) el.focus(); }
+
+  app.addEventListener('click', function (e) {
+    var t = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!t) return;
+    e.preventDefault();
+    var a = t.getAttribute('data-act');
+    if (a === 'nav') go(t.getAttribute('data-reset') ? { view: 'home', cat: null } : { view: 'home' }, t.getAttribute('data-to'));
+    else if (a === 'cat') go({ view: 'home', cat: t.getAttribute('data-cat') }, 'novidades');
+    else if (a === 'open') {
+      var id = t.getAttribute('data-id');
+      var p = PRODUCTS.filter(function (x) { return x.id === id; })[0];
+      var first = p.sizes.filter(function (z) { return p.off.indexOf(z) < 0; })[0] || null;
+      go({ view: 'produto', pid: id, size: first, shot: 0 }, 'topo');
+    }
+    else if (a === 'shot') { var i = +t.getAttribute('data-i'); S.shot = i; render(); refocus('[data-act="shot"][data-i="' + i + '"]'); }
+    else if (a === 'size') { var z = t.getAttribute('data-z'); S.size = z; render(); refocus('[data-act="size"][data-z="' + z + '"]'); }
+  });
+  render();
+})();
+</script>
+</body>
+</html>
