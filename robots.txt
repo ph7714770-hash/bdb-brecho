@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ph7714770-hash.github.io/bdb-brecho/sitemap.xml
