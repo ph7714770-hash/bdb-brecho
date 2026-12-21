@@ -24,7 +24,7 @@
   window.LITE = lite;
 })();
 </script>
-<link rel="preload" as="image" type="image/webp" href="fotos/lebron-frente-1000.webp" imagesrcset="fotos/lebron-frente-640.webp 640w, fotos/lebron-frente-1000.webp 1000w" imagesizes="(min-width:861px) 560px, 100vw" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="fotos/thesaint-city-frente-1000.webp" imagesrcset="fotos/thesaint-city-frente-640.webp 640w, fotos/thesaint-city-frente-1000.webp 1000w" imagesizes="(min-width:861px) 560px, 100vw" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
@@ -209,6 +209,19 @@ section[id]{scroll-margin-top:var(--hh)}
 .enter .gal .strip{animation:fadeup .8s var(--ease) .12s backwards}
 .enter .inf>*{animation:fadeup .8s var(--ease) backwards;animation-delay:calc(var(--i)*70ms + 120ms)}
 
+/* ---------- compartilhar ---------- */
+.shr{position:absolute;top:12px;right:12px;z-index:4;width:44px;height:44px;padding:0;border:2px solid #000000;border-radius:50%;background:#F4F4F2;color:#000000;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.shr svg{display:block;width:22px;height:22px}
+.shr:hover{background:#ECECE8}
+.shr:active{transform:scale(.92)}
+.shr[aria-expanded="true"]{background:#000000;color:#F4F4F2}
+.shmenu{position:absolute;top:66px;right:12px;z-index:5;width:min(250px,calc(100% - 24px));box-sizing:border-box;display:flex;flex-direction:column;background:#F4F4F2;color:#000000;border:2px solid #000000;box-shadow:4px 4px 0 rgba(0,0,0,.14);animation:pop .3s var(--ease) backwards}
+.shmenu a,.shmenu button{display:block;box-sizing:border-box;width:100%;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid #000000;border-radius:0;background:transparent;color:#000000;font-family:inherit;font-size:17px;line-height:48px;text-align:left;cursor:pointer}
+.shmenu a:hover,.shmenu button:hover{background:#ECECE8}
+.shmenu a:active,.shmenu button:active{background:#000000;color:#F4F4F2}
+.shmenu .ok{padding:10px 16px;font-size:15px;line-height:1.35;color:#4A4A47}
+.shmenu .ok:empty{display:none}
+
 /* ---------- entrada ao rolar ---------- */
 .rv-on .rv{opacity:0;transform:translateY(22px)}
 .rv-on .rv.seen{opacity:1;transform:none;transition:opacity .9s var(--ease) var(--d,0ms),transform .9s var(--ease) var(--d,0ms)}
@@ -323,6 +336,24 @@ var CATS = [
      lebron-frente-640.webp, lebron-frente-1000.webp e lebron-frente-1000.jpg */
 var PRODUCTS = [
   {
+    id: 'camiseta-thesaint-el-santo-city',
+    cat: 'camisetas',
+    name: 'camiseta thesaint el santo city',
+    price: '64,99',
+    available: true,
+    sizes: ['G'],
+    off: [],
+    fit: 'ampla',
+    length: 72,   // ATENÇÃO: medidas estimadas, trocar pelas reais
+    bust: 112,    // ATENÇÃO: medida estimada, trocar pela real
+    condition: '',
+    photos: [
+      { label: 'frente',  src: 'thesaint-city-frente',  alt: 'camiseta branca com estampa preta Thesaint El Santo City, vista de frente' },
+      { label: 'ângulo',  src: 'thesaint-city-angulo',  alt: 'a mesma camiseta branca, deitada e vista em ângulo' },
+      { label: 'detalhe', src: 'thesaint-city-detalhe', alt: 'detalhe da estampa preta Thesaint El Santo City, de perto' }
+    ]
+  },
+  {
     id: 'camisa-lebron-james',
     cat: 'camisetas',
     name: 'camisa do lebron james',
@@ -344,7 +375,7 @@ var PRODUCTS = [
 
 /* ===== CÓDIGO DO SITE ===== */
 window.addEventListener('DOMContentLoaded', function () {
-  var S = { view: 'home', cat: null, pid: null, size: null, shot: 0, tip: false, menu: false, enter: false };
+  var S = { view: 'home', cat: null, pid: null, size: null, shot: 0, tip: false, menu: false, shm: false, enter: false };
   var app = document.getElementById('app');
   var LITE = !!window.LITE;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -528,6 +559,7 @@ window.addEventListener('DOMContentLoaded', function () {
     var stack = n ? photos.map(function (s, i) {
       return '<span class="mimg' + (i === S.shot ? ' on' : '') + '"' + (i === S.shot ? '' : ' aria-hidden="true"') + '>' + pic(s, { eager: i === 0, high: i === 0, sizes: '(min-width:900px) 560px, 100vw' }) + '</span>';
     }).join('') : noPhoto;
+    var shareBtn = '<button type="button" class="shr" data-act="share" aria-label="compartilhar esta peça" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>';
     var ctrl = n > 1 ? '<button type="button" class="arr prev" data-act="prev" aria-label="foto anterior">‹</button><button type="button" class="arr next" data-act="next" aria-label="próxima foto">›</button><span class="cnt" aria-live="polite">' + (S.shot + 1) + ' / ' + n + '</span>' : '';
     var thumbs = photos.map(function (s, i) {
       return '<button type="button" class="shot ' + (i === S.shot ? 'on' : '') + '" data-act="shot" data-i="' + i + '" aria-pressed="' + (i === S.shot) + '" aria-label="ver ' + esc(s.label) + '"><span class="box">' + pic(s, { sizes: '96px', noalt: true }) + '</span><span>' + esc(s.label) + '</span></button>';
@@ -557,7 +589,7 @@ window.addEventListener('DOMContentLoaded', function () {
     return '<section><div class="det' + (S.enter ? ' enter' : '') + '">' +
     '<a class="lnk" href="#novidades" data-act="nav" data-to="novidades" style="font-size:18px">voltar para a loja</a>' +
     '<div style="display:flex;flex-wrap:wrap;gap:40px 56px;margin-top:16px;align-items:flex-start">' +
-    '<div class="gal" style="flex:1 1 480px;min-width:0"><div class="main">' + stack + ctrl + '</div><div class="strip">' + thumbs + '</div></div>' +
+    '<div class="gal" style="flex:1 1 480px;min-width:0"><div class="main">' + stack + shareBtn + ctrl + '</div><div class="strip">' + thumbs + '</div></div>' +
     '<div class="inf" style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:28px">' +
     '<div' + I(0) + '><h1 style="margin:0;' + H + ';font-weight:900;font-size:clamp(28px,3.6vw,48px);line-height:1.05;letter-spacing:-.02em">' + esc(cur.name) + '</h1><p style="margin:16px 0 0;font-size:26px">' + esc(price(cur)) + '</p><p style="margin:8px 0 0;color:#4A4A47">peça única. tudo aqui existe uma vez só.</p></div>' +
     '<div' + I(1) + '><div id="tamanho-rotulo" style="margin-bottom:12px;font-size:18px">tamanho</div><div role="group" aria-labelledby="tamanho-rotulo" style="display:flex;flex-wrap:wrap;gap:10px">' + pills + '</div>' + (cur.off.length ? '<p style="margin:12px 0 0;font-size:16px;color:#4A4A47">tamanho riscado: não tem mais.</p>' : '') + '</div>' +
@@ -664,11 +696,60 @@ window.addEventListener('DOMContentLoaded', function () {
     app.classList.remove('rv-on');
   }
 
+  /* ---------------- compartilhar e link direto da peça ---------------- */
+  function pieceUrl(p) { return location.href.split('#')[0].split('?')[0] + '#peca=' + encodeURIComponent(p.id); }
+  function shareData(p) { return { title: 'BDB Brechó', text: p.name + ' · ' + price(p) + ' · BDB Brechó', url: pieceUrl(p) }; }
+  function hashPiece() {
+    var m = /^#peca=(.+)$/.exec(location.hash || ''), id = '';
+    if (!m) return null;
+    try { id = decodeURIComponent(m[1]); } catch (e) { return null; }
+    return byId(id) || null;
+  }
+  function syncUrl() {
+    try {
+      var base = location.href.split('#')[0], p = S.view === 'produto' && byId(S.pid);
+      history.replaceState(null, '', p ? base + '#peca=' + encodeURIComponent(p.id) : base);
+    } catch (e) {}
+  }
+  function legacyCopy(text) {
+    var t = document.createElement('textarea'), ok = false;
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    return ok;
+  }
+  function copyLink(p) {
+    var url = pieceUrl(p);
+    var done = function (ok) { var o = app.querySelector('.shmenu .ok'); if (o) o.textContent = ok ? 'link copiado!' : 'não deu para copiar. copie o endereço lá em cima no navegador.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(legacyCopy(url)); });
+    else done(legacyCopy(url));
+  }
+  function shareMenuHtml() {
+    var d = shareData(byId(S.pid));
+    return '<div class="shmenu" role="menu" aria-label="compartilhar"><a role="menuitem" href="' + esc('https://wa.me/?text=' + encodeURIComponent(d.text + '\n' + d.url)) + '" target="_blank" rel="noopener">enviar no whatsapp</a><button type="button" role="menuitem" data-act="copy">copiar link</button><div class="ok" aria-live="polite"></div></div>';
+  }
+  function setShareMenu(open) {
+    S.shm = open;
+    var main = app.querySelector('.gal .main');
+    if (!main) return;
+    var b = main.querySelector('.shr'), cur = main.querySelector('.shmenu');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && !cur) main.insertAdjacentHTML('beforeend', shareMenuHtml());
+    if (!open && cur) main.removeChild(cur);
+  }
+  function doShare() {
+    var p = byId(S.pid);
+    if (!p) return;
+    if (navigator.share) navigator.share(shareData(p)).catch(function () {});   // abre o menu do celular: whatsapp, instagram etc.
+    else setShareMenu(!S.shm);                                                  // plano B (computador)
+  }
+
   /* ---------------- desenho da página e ações ---------------- */
   function render() {
     teardown();
     app.innerHTML = header() + (S.view === 'produto' ? detail() : home()) + footer();
-    S.enter = false; S.tip = false; S.menu = false;
+    S.enter = false; S.tip = false; S.menu = false; S.shm = false;
     setupHero();
     setupReveal();
     var main = app.querySelector('.gal .main');
@@ -684,8 +765,13 @@ window.addEventListener('DOMContentLoaded', function () {
     var changed = false;
     for (var k in patch) if (S[k] !== patch[k]) changed = true;
     for (var j in patch) S[j] = patch[j];
-    if (changed) { render(); scrollToId(id, false); }
-    else { setTip(false); setMenu(false); scrollToId(id, true); }
+    if (changed) { render(); syncUrl(); scrollToId(id, false); }
+    else { setTip(false); setMenu(false); setShareMenu(false); scrollToId(id, true); }
+  }
+  function openPiece(p) {
+    var first = p.sizes.filter(function (z) { return p.off.indexOf(z) < 0; })[0] || null;
+    S.enter = !LITE;
+    go({ view: 'produto', pid: p.id, size: first, shot: 0 }, 'topo');
   }
   function refocus(sel) { var el = document.querySelector(sel); if (el) el.focus(); }
 
@@ -734,6 +820,7 @@ window.addEventListener('DOMContentLoaded', function () {
     var tg = e.target;
     if (S.tip && !(tg.closest && tg.closest('.tipwrap'))) setTip(false);
     if (S.menu && !(tg.closest && tg.closest('.hd'))) setMenu(false);
+    if (S.shm && !(tg.closest && (tg.closest('.shr') || tg.closest('.shmenu')))) setShareMenu(false);
     var t = tg.closest ? tg.closest('[data-act]') : null;
     if (!t) return;
     e.preventDefault();
@@ -742,11 +829,8 @@ window.addEventListener('DOMContentLoaded', function () {
     else if (a === 'cat') go({ view: 'home', cat: t.getAttribute('data-cat') }, 'novidades');
     else if (a === 'open') {
       if (hero && Date.now() - hero.swiped < 400) return;
-      var id = t.getAttribute('data-id'), p = byId(id);
-      if (!p) return;
-      var first = p.sizes.filter(function (z) { return p.off.indexOf(z) < 0; })[0] || null;
-      S.enter = !LITE;
-      go({ view: 'produto', pid: id, size: first, shot: 0 }, 'topo');
+      var p = byId(t.getAttribute('data-id'));
+      if (p) openPiece(p);
     }
     else if (a === 'hero') heroGo(+t.getAttribute('data-i'));
     else if (a === 'menu') setMenu(!S.menu);
@@ -760,16 +844,28 @@ window.addEventListener('DOMContentLoaded', function () {
     }
     else if (a === 'tipx') { setTip(false); refocus('[data-act="tip"]'); }
     else if (a === 'size') setSize(t.getAttribute('data-z'));
+    else if (a === 'share') doShare();
+    else if (a === 'copy') { var cp = byId(S.pid); if (cp) copyLink(cp); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (S.tip) { setTip(false); refocus('[data-act="tip"]'); }
+      if (S.shm) { setShareMenu(false); refocus('.shr'); }
+      else if (S.tip) { setTip(false); refocus('[data-act="tip"]'); }
       else if (S.menu) { setMenu(false); refocus('.menubtn'); }
     } else if (S.view === 'produto' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       var ae = document.activeElement;
       if (ae && ae !== document.body && !(ae.closest && ae.closest('.gal'))) return;
       setShot(S.shot + (e.key === 'ArrowRight' ? 1 : -1));
     }
+  });
+  var hp = hashPiece();
+  if (hp) {
+    S.view = 'produto'; S.pid = hp.id; S.shot = 0; S.enter = !LITE;
+    S.size = hp.sizes.filter(function (z) { return hp.off.indexOf(z) < 0; })[0] || null;
+  }
+  window.addEventListener('hashchange', function () {
+    var q = hashPiece();
+    if (q && !(S.view === 'produto' && S.pid === q.id)) openPiece(q);
   });
   render();
 });
