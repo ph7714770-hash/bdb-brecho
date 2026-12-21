@@ -3,10 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BDB Brechó</title>
-<meta name="description" content="BDB Brechó: roupas originais e seminovas, pensando em quem quer fugir do padrão.">
-<meta name="theme-color" content="#000000">
+<title>BDB Brechó | roupas originais e seminovas</title>
+<meta name="description" content="BDB Brechó: roupas originais e seminovas, pensando em quem quer fugir do padrão. Peças únicas, compra pelo WhatsApp e entrega local combinada.">
+<link rel="canonical" href="https://ph7714770-hash.github.io/bdb-brecho/preview/">
 <meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BDB Brechó">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="BDB Brechó | roupas originais e seminovas">
+<meta property="og:description" content="BDB Brechó: roupas originais e seminovas, pensando em quem quer fugir do padrão. Peças únicas, compra pelo WhatsApp e entrega local combinada.">
+<meta property="og:url" content="https://ph7714770-hash.github.io/bdb-brecho/preview/">
+<meta property="og:image" content="https://ph7714770-hash.github.io/bdb-brecho/preview/og/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BDB Brechó: pensando em quem quer fugir do padrão.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Store", "name": "BDB Brechó", "url": "https://ph7714770-hash.github.io/bdb-brecho/preview/", "image": "https://ph7714770-hash.github.io/bdb-brecho/preview/og/home.jpg", "description": "BDB Brechó: roupas originais e seminovas, pensando em quem quer fugir do padrão. Peças únicas, compra pelo WhatsApp e entrega local combinada.", "telephone": "+5512982032488", "email": "ph7714770@gmail.com", "sameAs": ["https://www.instagram.com/bdbbrecho"]}</script>
+<meta name="theme-color" content="#000000">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <script>
 /* versão leve: movimento reduzido, dados economizados, conexão lenta ou aparelho com pouca memória.
@@ -25,11 +38,15 @@
   window.LITE = lite;
 })();
 </script>
-<link rel="preload" as="image" type="image/webp" href="fotos/lebron-frente-1000.webp" imagesrcset="fotos/lebron-frente-640.webp 640w, fotos/lebron-frente-1000.webp 1000w" imagesizes="(min-width:861px) 560px, 100vw" fetchpriority="high">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Unbounded:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="preload" as="image" type="image/webp" href="fotos/thesaint-city-frente-1000.webp" imagesrcset="fotos/thesaint-city-frente-640.webp 640w, fotos/thesaint-city-frente-1000.webp 1000w" imagesizes="(min-width:861px) 560px, 100vw" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="fonts/special-elite-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/unbounded-latin-900-normal.woff2" crossorigin>
 <style>
+/* ---------- fontes dentro do site ---------- */
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/unbounded-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/unbounded-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-style:normal;font-weight:900;font-display:swap;src:url(fonts/unbounded-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Special Elite';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/special-elite-latin-400-normal.woff2) format('woff2')}
 :root{--ease:cubic-bezier(0.22,1,0.36,1);--hh:70px;--py:80px;--px:28px}
 @media (max-width:760px){:root{--hh:60px}}
 @media (max-width:640px){:root{--py:56px;--px:20px}}
@@ -210,6 +227,19 @@ section[id]{scroll-margin-top:var(--hh)}
 .enter .gal .strip{animation:fadeup .8s var(--ease) .12s backwards}
 .enter .inf>*{animation:fadeup .8s var(--ease) backwards;animation-delay:calc(var(--i)*70ms + 120ms)}
 
+/* ---------- compartilhar ---------- */
+.shr{position:absolute;top:12px;right:12px;z-index:4;width:44px;height:44px;padding:0;border:2px solid #000000;border-radius:50%;background:#F4F4F2;color:#000000;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.shr svg{display:block;width:22px;height:22px}
+.shr:hover{background:#ECECE8}
+.shr:active{transform:scale(.92)}
+.shr[aria-expanded="true"]{background:#000000;color:#F4F4F2}
+.shmenu{position:absolute;top:66px;right:12px;z-index:5;width:min(250px,calc(100% - 24px));box-sizing:border-box;display:flex;flex-direction:column;background:#F4F4F2;color:#000000;border:2px solid #000000;box-shadow:4px 4px 0 rgba(0,0,0,.14);animation:pop .3s var(--ease) backwards}
+.shmenu a,.shmenu button{display:block;box-sizing:border-box;width:100%;min-height:48px;padding:0 16px;border:0;border-bottom:1px solid #000000;border-radius:0;background:transparent;color:#000000;font-family:inherit;font-size:17px;line-height:48px;text-align:left;cursor:pointer}
+.shmenu a:hover,.shmenu button:hover{background:#ECECE8}
+.shmenu a:active,.shmenu button:active{background:#000000;color:#F4F4F2}
+.shmenu .ok{padding:10px 16px;font-size:15px;line-height:1.35;color:#4A4A47}
+.shmenu .ok:empty{display:none}
+
 /* ---------- entrada ao rolar ---------- */
 .rv-on .rv{opacity:0;transform:translateY(22px)}
 .rv-on .rv.seen{opacity:1;transform:none;transition:opacity .9s var(--ease) var(--d,0ms),transform .9s var(--ease) var(--d,0ms)}
@@ -226,6 +256,35 @@ section[id]{scroll-margin-top:var(--hh)}
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 html.lite .lx{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- como comprar + perguntas frequentes ---------- */
+.duv{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:56px 24px;align-items:start}
+.duv-a{grid-column:1 / 6;min-width:0}
+.duv-b{grid-column:7 / 13;min-width:0}
+.steps{list-style:none;margin:40px 0 0;padding:0}
+.steps li{display:flex;gap:16px;align-items:flex-start;padding:18px 0;border-top:1px solid #000000}
+.steps li:last-child{border-bottom:1px solid #000000}
+.steps span{flex:none;width:34px;height:34px;box-sizing:border-box;display:grid;place-items:center;border:2px solid #000000;font-family:Unbounded,'Arial Black',sans-serif;font-weight:700;font-size:14px}
+.steps p{margin:3px 0 0;max-width:420px}
+.faq-h{margin:0 0 16px;font-family:Unbounded,'Arial Black',sans-serif;font-weight:700;font-size:17px;line-height:1.25}
+.q{border-top:1px solid #000000}
+.q:last-of-type{border-bottom:1px solid #000000}
+.q summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:10px 0;font-size:18px}
+.q summary::-webkit-details-marker{display:none}
+.q summary::after{content:"+";flex:none;font-family:Unbounded,'Arial Black',sans-serif;font-weight:700;font-size:20px;line-height:1}
+.q[open] summary::after{content:"\2212"}
+.q summary:focus-visible{outline:3px solid #000000;outline-offset:2px}
+.q p{margin:0 0 20px;max-width:520px;color:#4A4A47}
+@media (max-width:860px){.duv{gap:40px 0}.duv-a,.duv-b{grid-column:1 / -1}}
+
+/* ---------- aviso de peça nova (whatsapp) ---------- */
+#lista{border-top:1px solid #000000}
+.lista{display:flex;flex-wrap:wrap;align-items:flex-end;gap:40px 56px;padding-top:88px;padding-bottom:88px}
+.lista-h{flex:1 1 420px;min-width:0;margin:0;font-family:Unbounded,'Arial Black',sans-serif;font-weight:900;font-size:clamp(26px,3.6vw,46px);line-height:1.1;letter-spacing:-.02em}
+.lista-b{flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.lista-b p{margin:0;max-width:420px;color:#4A4A47}
+@media (max-width:640px){.lista{padding-top:56px;padding-bottom:56px}}
+.ghostbtn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;margin-top:24px;padding:0 28px;font-family:Unbounded,'Arial Black',sans-serif;font-weight:700;font-size:14px;text-align:center}
 
 </style>
 </head>
@@ -294,7 +353,8 @@ html.lite .lx{display:none}
 </defs>
 </svg>
 <div id="app" style="box-sizing:border-box;background:#F4F4F2;color:#000000;font-family:'Special Elite','Courier New',Courier,monospace;font-size:18px;line-height:1.45"></div>
-<noscript>Este site precisa do JavaScript ligado para mostrar as peças.</noscript>
+<noscript><main style="font-family:'Courier New',Courier,monospace;max-width:720px;margin:0 auto;padding:32px 20px;line-height:1.5;color:#000;background:#F4F4F2"><h1>BDB Brechó</h1><p>roupas originais e seminovas, pensando em quem quer fugir do padrão.</p><p>a loja completa precisa do JavaScript ligado. enquanto isso, estas são as peças:</p><ul><li><a href="peca/camiseta-thesaint-el-santo-city/">camiseta thesaint el santo city</a>, R$ 64,99, tamanho G, disponível</li><li><a href="peca/camisa-lebron-james/">camisa do lebron james</a>, R$ 69,99, tamanho M, disponível</li></ul><p>pagamento: pix, cartão de crédito ou dinheiro vivo. trocas: sem devolução. entrega: entrega local combinada.</p><p><a href="https://wa.me/5512982032488?text=Oi!%20Vim%20pelo%20site%20do%20BDB%20Brech%C3%B3%20e%20quero%20saber%20mais.">falar no whatsapp</a> · <a href="https://www.instagram.com/bdbbrecho">instagram @bdbbrecho</a></p></main></noscript>
+<script>window.BDB={"root": "", "site": "https://ph7714770-hash.github.io/bdb-brecho/preview/", "piece": ""};</script>
 <script>
 /* ===== CONFIGURAÇÃO: o que você pode trocar ===== */
 var WHATSAPP  = "(12) 98203-2488"; // seu número com DDD, ex.: "(11) 91234-5678"
@@ -324,10 +384,28 @@ var CATS = [
      lebron-frente-640.webp, lebron-frente-1000.webp e lebron-frente-1000.jpg */
 var PRODUCTS = [
   {
+    id: 'camiseta-thesaint-el-santo-city',
+    cat: 'camisetas',
+    name: 'camiseta thesaint el santo city',
+    price: '64,99',
+    available: true,
+    sizes: ['G'],
+    off: [],
+    fit: 'ampla',
+    length: 72,   // ATENÇÃO: medidas estimadas, trocar pelas reais
+    bust: 112,    // ATENÇÃO: medida estimada, trocar pela real
+    condition: '',
+    photos: [
+      { label: 'frente',  src: 'thesaint-city-frente',  alt: 'camiseta branca com estampa preta Thesaint El Santo City, vista de frente' },
+      { label: 'ângulo',  src: 'thesaint-city-angulo',  alt: 'a mesma camiseta branca, deitada e vista em ângulo' },
+      { label: 'detalhe', src: 'thesaint-city-detalhe', alt: 'detalhe da estampa preta Thesaint El Santo City, de perto' }
+    ]
+  },
+  {
     id: 'camisa-lebron-james',
     cat: 'camisetas',
     name: 'camisa do lebron james',
-    price: '64,99',
+    price: '69,99',
     available: true,
     sizes: ['M'],
     off: [],
@@ -345,7 +423,9 @@ var PRODUCTS = [
 
 /* ===== CÓDIGO DO SITE ===== */
 window.addEventListener('DOMContentLoaded', function () {
-  var S = { view: 'home', cat: null, pid: null, size: null, shot: 0, tip: false, menu: false, enter: false };
+  var S = { view: 'home', cat: null, pid: null, size: null, shot: 0, tip: false, menu: false, shm: false, enter: false };
+  var CFG = window.BDB || {}, ROOT = CFG.root || '', SITE = CFG.site || '', OPEN = CFG.piece || '';   // OPEN: página própria de uma peça
+  var HOME_TITLE = document.title;
   var app = document.getElementById('app');
   var LITE = !!window.LITE;
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
@@ -382,7 +462,7 @@ window.addEventListener('DOMContentLoaded', function () {
 
   var logo = function (kind, h, alt, cls, lazy) {
     var file = kind === 'claro' ? 'logo-claro' : (h <= 60 ? 'logo-escuro-320' : 'logo-escuro');
-    return '<img' + (lazy ? ' loading="lazy"' : '') + ' decoding="async"' + (cls ? ' class="' + cls + '"' : '') + ' src="img/' + file + '.png" alt="' + esc(alt || '') + '" width="' + Math.round(h * 1.95) + '" height="' + h + '"' + (cls ? '' : ' style="display:block;height:' + h + 'px;width:auto"') + '>';
+    return '<img' + (lazy ? ' loading="lazy"' : '') + ' decoding="async"' + (cls ? ' class="' + cls + '"' : '') + ' src="' + ROOT + 'img/' + file + '.png" alt="' + esc(alt || '') + '" width="' + Math.round(h * 1.95) + '" height="' + h + '"' + (cls ? '' : ' style="display:block;height:' + h + 'px;width:auto"') + '>';
   };
   var price = function (p) { return p.price ? 'R$ ' + p.price : 'R$ [preço]'; };
   var freeSizes = function (p) { return p.sizes.filter(function (z) { return p.off.indexOf(z) < 0; }); };
@@ -395,7 +475,7 @@ window.addEventListener('DOMContentLoaded', function () {
   var pic = function (ph, o) {
     if (!ph) return '';
     o = o || {};
-    var b = esc('fotos/' + ph.src);
+    var b = esc(ROOT + 'fotos/' + ph.src);
     return '<picture class="pic' + (o.cls ? ' ' + o.cls : '') + '"><source type="image/webp" srcset="' + b + '-640.webp 640w, ' + b + '-1000.webp 1000w" sizes="' + (o.sizes || '100vw') + '">' +
       '<img src="' + b + '-1000.jpg" alt="' + esc(o.noalt ? '' : (ph.alt || '')) + '" width="1000" height="1000" decoding="async"' + (o.eager ? (o.high ? ' fetchpriority="high"' : '') : ' loading="lazy"') + '></picture>';
   };
@@ -426,6 +506,7 @@ window.addEventListener('DOMContentLoaded', function () {
     '<nav id="menu" class="nav" aria-label="principal">' +
     '<a class="nl" href="#novidades" data-act="nav" data-to="novidades" data-reset="1">novidades</a>' +
     '<a class="nl" href="#categorias" data-act="nav" data-to="categorias">categorias</a>' +
+    '<a class="nl" href="#duvidas" data-act="nav" data-to="duvidas">como comprar</a>' +
     '<a class="nl" href="#sobre" data-act="nav" data-to="sobre">sobre</a>' +
     '<a class="nl" href="' + esc(waGeral) + '" target="_blank" rel="noopener">whatsapp</a>' +
     '</nav></div></header>';
@@ -440,7 +521,7 @@ window.addEventListener('DOMContentLoaded', function () {
     if (sl.length) {
       stage = '<div class="heroS"><div class="stage">' +
         sl.map(function (s, i) {
-          return '<a class="slide' + (i === 0 ? ' on' : '') + '" href="#" data-act="open" data-id="' + esc(s.p.id) + '"' + (i === 0 ? '' : ' tabindex="-1" aria-hidden="true"') + ' aria-label="ver a peça ' + esc(s.p.name) + ', ' + esc(price(s.p)) + '">' +
+          return '<a class="slide' + (i === 0 ? ' on' : '') + '" href="' + esc(pieceHref(s.p)) + '" data-act="open" data-id="' + esc(s.p.id) + '"' + (i === 0 ? '' : ' tabindex="-1" aria-hidden="true"') + ' aria-label="ver a peça ' + esc(s.p.name) + ', ' + esc(price(s.p)) + '">' +
             pic(s.ph, { eager: i === 0, high: i === 0, sizes: '(min-width:861px) 560px, 100vw' }) +
             '<span class="cap"><span>' + esc(s.p.name) + '</span><span>' + esc(price(s.p)) + '</span></span></a>';
         }).join('') +
@@ -476,13 +557,13 @@ window.addEventListener('DOMContentLoaded', function () {
     /* peças */
     var cards = shown.map(function (p, idx) {
       var on = isAvail(p), sz = freeSizes(p).join(' '), ph = p.photos || [];
-      return '<a class="card rv" style="--d:' + ((idx % 3) * 90) + 'ms" href="#" data-act="open" data-id="' + esc(p.id) + '" aria-label="ver a peça ' + esc(p.name) + ', ' + (on ? 'disponível' : 'indisponível') + ', ' + esc(price(p)) + '">' +
+      return '<a class="card rv" style="--d:' + ((idx % 3) * 90) + 'ms" href="' + esc(pieceHref(p)) + '" data-act="open" data-id="' + esc(p.id) + '" aria-label="ver a peça ' + esc(p.name) + ', ' + (on ? 'disponível' : 'indisponível') + ', ' + esc(price(p)) + '">' +
         '<div class="thumb">' + (ph[0] ? pic(ph[0], { sizes: '(min-width:700px) 33vw, 100vw' }) : noPhoto) + (ph[1] ? pic(ph[1], { cls: 'b', sizes: '(min-width:700px) 33vw, 100vw', noalt: true }) : '') + tag(on, 'position:absolute;left:12px;top:12px;z-index:2') + '</div>' +
         '<h3>' + esc(p.name) + '</h3><div class="uniq">peça única</div>' +
         '<div style="display:flex;align-items:baseline;gap:10px;font-size:16px"><span style="color:#4A4A47">tam. ' + esc(sz || '—') + '</span><span aria-hidden="true" style="flex:1 1 16px;min-width:16px;border-bottom:2px dotted #000000"></span><span style="white-space:nowrap">' + esc(price(p)) + '</span></div></a>';
     }).join('');
     if (!shown.length) {
-      cards = '<div style="grid-column:1 / -1;border:2px dashed #4A4A47;padding:48px 24px;text-align:center"><p style="margin:0;font-size:22px">ainda não tem peças disponíveis em ' + esc(S.cat) + '.</p><p style="margin:12px 0 0;color:#4A4A47">quando chegar peça nova, ela aparece aqui.</p></div>';
+      cards = '<div style="grid-column:1 / -1;border:2px dashed #4A4A47;padding:48px 24px;text-align:center"><p style="margin:0;font-size:22px">ainda não tem peças disponíveis em ' + esc(S.cat) + '.</p><p style="margin:12px 0 0;color:#4A4A47">quando chegar peça nova, ela aparece aqui.</p><a class="buy ghostbtn" href="' + esc(wa('Oi! Quero ser avisado(a) quando chegar peça nova em ' + S.cat + ' no BDB Brechó.')) + '" target="_blank" rel="noopener">me avise quando chegar</a></div>';
     }
     var side = S.cat
       ? '<a class="lnk" href="#novidades" data-act="nav" data-to="novidades" data-reset="1" style="font-size:20px">ver todas as peças</a>'
@@ -500,6 +581,25 @@ window.addEventListener('DOMContentLoaded', function () {
       '<div class="rv" style="--d:90ms"><h3>qualidade conferida</h3><p>a gente seleciona e confere cada peça antes de ela ir pra loja.</p></div>' +
       '<div class="rv" style="--d:180ms"><h3>estilo de rua</h3><p>feito pra quem é jovem e não quer vestir igual a todo mundo.</p></div></div></div></section>';
 
+    /* como comprar + perguntas frequentes (só com informações já combinadas) */
+    var faqs = [
+      ['quais as formas de pagamento?', 'pix, cartão de crédito ou dinheiro vivo.'],
+      ['como funciona a entrega?', TIP_TXT],
+      ['posso trocar ou devolver?', 'a política da loja é sem devolução. por isso, tire todas as dúvidas pelo whatsapp antes de comprar.'],
+      ['como sei se a peça serve?', 'na página de cada peça tem o tamanho, a modelagem e as medidas de comprimento e busto. na dúvida, pergunte pelo whatsapp.'],
+      ['as roupas são novas?', 'são originais e seminovas: roupa de verdade, que já foi usada e continua boa. a gente confere cada peça antes de ela ir pra loja.'],
+      ['e se a peça que eu quero já foi vendida?', 'cada peça existe uma vez só. quando uma peça é vendida, ela passa a aparecer como indisponível. pra saber quando chega peça nova, é só pedir pra entrar na lista de avisos.']
+    ];
+    var faqSec =
+      '<section id="duvidas" style="border-top:1px solid #000000"><div class="wrap duv">' +
+      '<div class="duv-a"><h2 class="sec-h rw">' + fadeWords('como comprar') + '</h2>' +
+      '<ol class="steps">' +
+      '<li><span aria-hidden="true">1</span><p>escolha a peça e o tamanho.</p></li>' +
+      '<li><span aria-hidden="true">2</span><p>toque em comprar pelo whatsapp. a conversa abre com a peça e o tamanho já escritos.</p></li>' +
+      '<li><span aria-hidden="true">3</span><p>combine pagamento e entrega com a gente.</p></li></ol></div>' +
+      '<div class="duv-b"><h3 class="faq-h">perguntas frequentes</h3>' +
+      faqs.map(function (q) { return '<details class="q"><summary>' + esc(q[0]) + '</summary><p>' + esc(q[1]) + '</p></details>'; }).join('') + '</div></div></section>';
+
     return heroSec +
     '<section id="categorias"><div class="wrap"><h2 class="sec-h rw" style="margin-bottom:40px">' + fadeWords('categorias') + '</h2><div class="tiles">' + tiles + '</div></div></section>' +
 
@@ -508,10 +608,13 @@ window.addEventListener('DOMContentLoaded', function () {
     '<div class="grid">' + cards + '</div>' +
     '<div style="margin-top:56px"><a class="lnk" href="' + esc(igUrl) + '" target="_blank" rel="noopener" style="font-size:20px">ver mais peças no instagram</a></div></div></section>' +
 
+    faqSec +
+
     sobre +
 
-    '<section><div class="wrap" style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:40px 56px;padding-top:88px;padding-bottom:88px"><h2 style="flex:1 1 420px;min-width:0;margin:0;' + H + ';font-weight:900;font-size:clamp(26px,3.6vw,46px);line-height:1.1;letter-spacing:-.02em">chegou peça nova? você fica sabendo primeiro.</h2>' +
-    '<form style="flex:1 1 380px;min-width:0;display:flex;flex-direction:column;gap:10px"><label for="email" style="font-size:18px">seu e-mail</label><div style="display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px"><input id="email" type="email" style="flex:1 1 220px;min-width:0;box-sizing:border-box;min-height:54px;padding:0 4px;border:0;border-bottom:2px solid #000000;border-radius:0;background:transparent;color:#000000;font-family:inherit;font-size:20px"><button type="button" style="min-height:54px;padding:0 28px;background:#000000;color:#F4F4F2;border:0;border-radius:0;' + H + ';font-weight:700;font-size:14px;cursor:pointer">entrar na lista</button></div></form></div></section>';
+    '<section id="lista"><div class="wrap lista"><h2 class="lista-h">chegou peça nova? você fica sabendo primeiro.</h2>' +
+    '<div class="lista-b"><p>toque no botão e mande a mensagem. a gente te avisa pelo whatsapp quando chegar peça nova.</p>' +
+    '<a class="buy" href="' + esc(wa('Oi! Quero ser avisado(a) quando chegar peça nova no BDB Brechó.')) + '" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;min-height:62px;padding:0 28px;' + H + ';font-weight:700;font-size:15px;text-align:center">avisar quando chegar peça nova</a></div></div></section>';
   }
 
   /* ---------------- página da peça ---------------- */
@@ -529,6 +632,7 @@ window.addEventListener('DOMContentLoaded', function () {
     var stack = n ? photos.map(function (s, i) {
       return '<span class="mimg' + (i === S.shot ? ' on' : '') + '"' + (i === S.shot ? '' : ' aria-hidden="true"') + '>' + pic(s, { eager: i === 0, high: i === 0, sizes: '(min-width:900px) 560px, 100vw' }) + '</span>';
     }).join('') : noPhoto;
+    var shareBtn = '<button type="button" class="shr" data-act="share" aria-label="compartilhar esta peça" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>';
     var ctrl = n > 1 ? '<button type="button" class="arr prev" data-act="prev" aria-label="foto anterior">‹</button><button type="button" class="arr next" data-act="next" aria-label="próxima foto">›</button><span class="cnt" aria-live="polite">' + (S.shot + 1) + ' / ' + n + '</span>' : '';
     var thumbs = photos.map(function (s, i) {
       return '<button type="button" class="shot ' + (i === S.shot ? 'on' : '') + '" data-act="shot" data-i="' + i + '" aria-pressed="' + (i === S.shot) + '" aria-label="ver ' + esc(s.label) + '"><span class="box">' + pic(s, { sizes: '96px', noalt: true }) + '</span><span>' + esc(s.label) + '</span></button>';
@@ -558,7 +662,7 @@ window.addEventListener('DOMContentLoaded', function () {
     return '<section><div class="det' + (S.enter ? ' enter' : '') + '">' +
     '<a class="lnk" href="#novidades" data-act="nav" data-to="novidades" style="font-size:18px">voltar para a loja</a>' +
     '<div style="display:flex;flex-wrap:wrap;gap:40px 56px;margin-top:16px;align-items:flex-start">' +
-    '<div class="gal" style="flex:1 1 480px;min-width:0"><div class="main">' + stack + ctrl + '</div><div class="strip">' + thumbs + '</div></div>' +
+    '<div class="gal" style="flex:1 1 480px;min-width:0"><div class="main">' + stack + shareBtn + ctrl + '</div><div class="strip">' + thumbs + '</div></div>' +
     '<div class="inf" style="flex:1 1 360px;min-width:0;display:flex;flex-direction:column;gap:28px">' +
     '<div' + I(0) + '><h1 style="margin:0;' + H + ';font-weight:900;font-size:clamp(28px,3.6vw,48px);line-height:1.05;letter-spacing:-.02em">' + esc(cur.name) + '</h1><p style="margin:16px 0 0;font-size:26px">' + esc(price(cur)) + '</p><p style="margin:8px 0 0;color:#4A4A47">peça única. tudo aqui existe uma vez só.</p></div>' +
     '<div' + I(1) + '><div id="tamanho-rotulo" style="margin-bottom:12px;font-size:18px">tamanho</div><div role="group" aria-labelledby="tamanho-rotulo" style="display:flex;flex-wrap:wrap;gap:10px">' + pills + '</div>' + (cur.off.length ? '<p style="margin:12px 0 0;font-size:16px;color:#4A4A47">tamanho riscado: não tem mais.</p>' : '') + '</div>' +
@@ -665,11 +769,67 @@ window.addEventListener('DOMContentLoaded', function () {
     app.classList.remove('rv-on');
   }
 
+  /* ---------------- compartilhar e link direto da peça ---------------- */
+  function pieceHref(p) { return ROOT + 'peca/' + encodeURIComponent(p.id) + '/'; }
+  function pieceUrl(p) { return SITE ? SITE + 'peca/' + encodeURIComponent(p.id) + '/' : location.href.split('#')[0].split('?')[0] + '#peca=' + encodeURIComponent(p.id); }
+  function shareData(p) { return { title: 'BDB Brechó', text: p.name + ' · ' + price(p) + ' · BDB Brechó', url: pieceUrl(p) }; }
+  function hashPiece() {
+    var m = /^#peca=(.+)$/.exec(location.hash || ''), id = '';
+    if (!m) return null;
+    try { id = decodeURIComponent(m[1]); } catch (e) { return null; }
+    return byId(id) || null;
+  }
+  function syncUrl() {
+    if (OPEN) return;
+    var base = location.href.split('#')[0], p = S.view === 'produto' && byId(S.pid);
+    try { document.title = p ? p.name + ' | BDB Brechó' : HOME_TITLE; } catch (e) {}
+    try { history.replaceState(null, '', p ? base + '#peca=' + encodeURIComponent(p.id) : base); } catch (e) {}
+  }
+  function hashCat() {
+    var m = /^#cat=(.+)$/.exec(location.hash || ''), k = '';
+    if (!m) return null;
+    try { k = decodeURIComponent(m[1]); } catch (e) { return null; }
+    return CATS.filter(function (c) { return c.key === k; })[0] ? k : null;
+  }
+  function legacyCopy(text) {
+    var t = document.createElement('textarea'), ok = false;
+    t.value = text; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;left:-9999px;top:0';
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    return ok;
+  }
+  function copyLink(p) {
+    var url = pieceUrl(p);
+    var done = function (ok) { var o = app.querySelector('.shmenu .ok'); if (o) o.textContent = ok ? 'link copiado!' : 'não deu para copiar. copie o endereço lá em cima no navegador.'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { done(true); }, function () { done(legacyCopy(url)); });
+    else done(legacyCopy(url));
+  }
+  function shareMenuHtml() {
+    var d = shareData(byId(S.pid));
+    return '<div class="shmenu" role="menu" aria-label="compartilhar"><a role="menuitem" href="' + esc('https://wa.me/?text=' + encodeURIComponent(d.text + '\n' + d.url)) + '" target="_blank" rel="noopener">enviar no whatsapp</a><button type="button" role="menuitem" data-act="copy">copiar link</button><div class="ok" aria-live="polite"></div></div>';
+  }
+  function setShareMenu(open) {
+    S.shm = open;
+    var main = app.querySelector('.gal .main');
+    if (!main) return;
+    var b = main.querySelector('.shr'), cur = main.querySelector('.shmenu');
+    if (b) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open && !cur) main.insertAdjacentHTML('beforeend', shareMenuHtml());
+    if (!open && cur) main.removeChild(cur);
+  }
+  function doShare() {
+    var p = byId(S.pid);
+    if (!p) return;
+    if (navigator.share) navigator.share(shareData(p)).catch(function () {});   // abre o menu do celular: whatsapp, instagram etc.
+    else setShareMenu(!S.shm);                                                  // plano B (computador)
+  }
+
   /* ---------------- desenho da página e ações ---------------- */
   function render() {
     teardown();
-    app.innerHTML = header() + (S.view === 'produto' ? detail() : home()) + footer();
-    S.enter = false; S.tip = false; S.menu = false;
+    app.innerHTML = header() + '<main id="conteudo">' + (S.view === 'produto' ? detail() : home()) + '</main>' + footer();
+    S.enter = false; S.tip = false; S.menu = false; S.shm = false;
     setupHero();
     setupReveal();
     var main = app.querySelector('.gal .main');
@@ -682,11 +842,20 @@ window.addEventListener('DOMContentLoaded', function () {
     });
   }
   function go(patch, id) {
+    if (OPEN && patch.view !== 'produto') {
+      location.href = ROOT + (patch.cat ? '#cat=' + encodeURIComponent(patch.cat) : (id && id !== 'topo' ? '#' + id : ''));
+      return;
+    }
     var changed = false;
     for (var k in patch) if (S[k] !== patch[k]) changed = true;
     for (var j in patch) S[j] = patch[j];
-    if (changed) { render(); scrollToId(id, false); }
-    else { setTip(false); setMenu(false); scrollToId(id, true); }
+    if (changed) { render(); syncUrl(); scrollToId(id, false); }
+    else { setTip(false); setMenu(false); setShareMenu(false); scrollToId(id, true); }
+  }
+  function openPiece(p) {
+    var first = p.sizes.filter(function (z) { return p.off.indexOf(z) < 0; })[0] || null;
+    S.enter = !LITE;
+    go({ view: 'produto', pid: p.id, size: first, shot: 0 }, 'topo');
   }
   function refocus(sel) { var el = document.querySelector(sel); if (el) el.focus(); }
 
@@ -735,19 +904,18 @@ window.addEventListener('DOMContentLoaded', function () {
     var tg = e.target;
     if (S.tip && !(tg.closest && tg.closest('.tipwrap'))) setTip(false);
     if (S.menu && !(tg.closest && tg.closest('.hd'))) setMenu(false);
+    if (S.shm && !(tg.closest && (tg.closest('.shr') || tg.closest('.shmenu')))) setShareMenu(false);
     var t = tg.closest ? tg.closest('[data-act]') : null;
     if (!t) return;
+    if (t.getAttribute('data-act') === 'open' && (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0)) return;   // abrir em nova aba
     e.preventDefault();
     var a = t.getAttribute('data-act');
     if (a === 'nav') go(t.getAttribute('data-reset') ? { view: 'home', cat: null } : { view: 'home' }, t.getAttribute('data-to'));
     else if (a === 'cat') go({ view: 'home', cat: t.getAttribute('data-cat') }, 'novidades');
     else if (a === 'open') {
       if (hero && Date.now() - hero.swiped < 400) return;
-      var id = t.getAttribute('data-id'), p = byId(id);
-      if (!p) return;
-      var first = p.sizes.filter(function (z) { return p.off.indexOf(z) < 0; })[0] || null;
-      S.enter = !LITE;
-      go({ view: 'produto', pid: id, size: first, shot: 0 }, 'topo');
+      var p = byId(t.getAttribute('data-id'));
+      if (p) openPiece(p);
     }
     else if (a === 'hero') heroGo(+t.getAttribute('data-i'));
     else if (a === 'menu') setMenu(!S.menu);
@@ -761,10 +929,13 @@ window.addEventListener('DOMContentLoaded', function () {
     }
     else if (a === 'tipx') { setTip(false); refocus('[data-act="tip"]'); }
     else if (a === 'size') setSize(t.getAttribute('data-z'));
+    else if (a === 'share') doShare();
+    else if (a === 'copy') { var cp = byId(S.pid); if (cp) copyLink(cp); }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
-      if (S.tip) { setTip(false); refocus('[data-act="tip"]'); }
+      if (S.shm) { setShareMenu(false); refocus('.shr'); }
+      else if (S.tip) { setTip(false); refocus('[data-act="tip"]'); }
       else if (S.menu) { setMenu(false); refocus('.menubtn'); }
     } else if (S.view === 'produto' && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       var ae = document.activeElement;
@@ -772,7 +943,21 @@ window.addEventListener('DOMContentLoaded', function () {
       setShot(S.shot + (e.key === 'ArrowRight' ? 1 : -1));
     }
   });
+  var hp = OPEN ? byId(OPEN) : hashPiece(), hc = OPEN ? null : hashCat(), hs = '';
+  if (!OPEN && !hp && !hc) { var mh = /^#([A-Za-z][\w-]*)$/.exec(location.hash || ''); if (mh) hs = mh[1]; }
+  if (hc) S.cat = hc;
+  if (hp) {
+    S.view = 'produto'; S.pid = hp.id; S.shot = 0; S.enter = !LITE;
+    S.size = hp.sizes.filter(function (z) { return hp.off.indexOf(z) < 0; })[0] || null;
+  }
+  if (!OPEN) window.addEventListener('hashchange', function () {
+    var q = hashPiece(), c = hashCat();
+    if (q && !(S.view === 'produto' && S.pid === q.id)) openPiece(q);
+    else if (c && !q) go({ view: 'home', cat: c }, 'novidades');
+  });
   render();
+  if (hc) scrollToId('novidades', false);
+  else if (hs && document.getElementById(hs)) scrollToId(hs, false);
 });
 </script>
 </body>
