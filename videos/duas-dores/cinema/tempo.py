@@ -32,7 +32,7 @@ def camera(v):
     else:
         x, z = SB(p); fim = ss(p, R.ti+.2, R.ti+1.2)
         d = chaves(p, [(B_INI, 4.3), (5.0, 4.8), (5.8, 5.4), (6.4, 5.2), (R.ti-.05, 4.1), (R.ti+.3, 4.9), (R.ti+2, 4.7), (R.ti+4.2, 4.0)])
-        al = (x+chaves(p, [(6.0, .25), (6.5, -.25), (6.72, -.05), (R.ti+.12, .5), (R.ti+1.2, .42)]), z+.45+.25*fim); g = chaves(p, [(B_INI, 0), (5.9, 4), (6.6, -5), (R.ti+.3, 0), (R.ti+4, 3)])
+        al = (x+chaves(p, [(6.0, .25), (6.5, -.25), (6.70, .28), (R.ti+.12, .5), (R.ti+1.2, .42)]), z+.45+.25*fim); g = chaves(p, [(B_INI, 0), (5.9, 4), (6.6, -5), (R.ti+.3, 0), (R.ti+4, 3)])
     b = 0
     for cc, q, a in (("A", .43, .035), ("A", 1.5, .04), ("B", R.ti, .20), ("B", R.ti+2.04, .07)):
         if cc == c and p >= q: b += a*math.exp(-(p-q)*8)*math.sin((p-q)*75)
@@ -41,7 +41,8 @@ def dourado(v):
     c, p = pose_t(v)
     return ss(p, 2.9, 4.3) if c == "A" else 1 - ss(p, 5.9, R.ti-.05)
 # (inicio, fim, linhas, tamanho)
-TEXTOS = [(0.0, 1.95, ["Duas dores.", "Você escolhe uma."], 56, 1300),
+TEXTOS = [(0.0, .68, ["Duas dores."], 64, 1330),
+          (1.12, 2.05, ["Você", "escolhe uma."], 56),
           (2.15, CORTE-.1, ["Disciplina:", "dói agora."], 56),
           (CORTE+.1, video_b(R.TB_LIP)+.1, ["Arrependimento:", "dói depois."], 56),
           (video_b(R.ti)+1.0, 99, ["Uma dor passa."], 60),

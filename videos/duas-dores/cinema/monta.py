@@ -21,7 +21,7 @@ def quadro(f):
     o = 1-(1-np.clip(o, 0, 1))*(1-(g(cob, 26*k)*.10+g(cob, 9*k)*.07)[..., None]*luz)
     e = 7*k; bo = (np.clip(cob-shift(g(cob, 2.5*k), (.5*e, -e), order=1), 0, 1)*cob)[..., None]*.55
     o = o*(1-cob[..., None]) + (1-bo+luz*bo)*r[..., None] + (np.array((217, 202, 203))/255*(1-bo)+luz*bo)*q[..., None]
-    c, p = T.pose_t(v); fl = max(T.ss(v, T.CORTE-.16, T.CORTE-.02)*(v < T.CORTE), .8*(1-T.ss(v, T.CORTE, T.CORTE+.2))*(v >= T.CORTE)); o = o+(1-o)*fl*np.array((1, .93, .80))
+    c, p = T.pose_t(v); fl = max(T.ss(v, T.CORTE-.16, T.CORTE-.02)*(v < T.CORTE), 0.45*(1-T.ss(v, T.CORTE, T.CORTE+.2))*(v >= T.CORTE)); o = o+(1-o)*min(fl, .5)*np.array((1, .93, .80))
     W, H = 1080, 1920; im = Image.fromarray((np.clip(o, 0, 1)*255).astype(np.uint8)).resize((W, H), Image.LANCZOS)
     tx = Image.new("L", (W, H), 0); dr = ImageDraw.Draw(tx)
     for t0, t1, ls, tam, *yy in T.TEXTOS:
@@ -41,7 +41,7 @@ if __name__ == "__main__":
     assert fs == list(range(int(T.FPS*T.DUR))), f"faltam quadros: {len(fs)}"
     import som; wav = "/tmp/cinema.wav"; som.gera(wav, T.DUR, T.EVENTOS)
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(T.FPS), "-i", "-", "-i", wav, "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-af", "loudnorm=I=-14:TP=-2:LRA=11,aresample=192000,alimiter=limit=0.7:level=false",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "21", "-preset", "medium", "-af", "loudnorm=I=-14:TP=-2:LRA=11,aresample=192000,alimiter=limit=0.7:level=false",
         "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", str(T.DUR), "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for q in pool.imap(by, fs, 2): ff.stdin.write(q)
