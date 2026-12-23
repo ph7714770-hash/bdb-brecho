@@ -10,10 +10,14 @@ from boneco import desenha, CANAIS
 P, OUT = sys.argv[1], sys.argv[2]; FPS, DUR, SUB = 30, ritmo.DUR, 10; W, H = 1080, 1920
 ss, ti = R.ss, R.ti
 GANCHO, FINAL = ["DUAS DORES", "VOCÊ ESCOLHE UMA"], ["UMA DOR PASSA", "A OUTRA FICA"]
-FONTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fontes", "LeagueGothic-Regular.ttf"); _F = {}
-def fonte(z):
-    if z not in _F: _F[z] = skia.Font(skia.Typeface.MakeFromFile(FONTE), z); _F[z].setSubpixel(True)
-    return _F[z]
+_A = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets"); _U = _A+"/fontes-usuario/"; _F = {}
+FONTE = _A+"/fontes/LeagueGothic-Regular.ttf"; IMPACTO, BASICA, CLASSICA = _U+"Coolvetica Hv Comp.otf", _U+"CreatoDisplay-Medium.otf", _U+"AlteHaasGroteskBold.ttf"
+USUARIO = os.environ.get("ESTILO") == "usuario"          # fontes enviadas pelo usuario
+def fonte(z, arq=FONTE):
+    if (z, arq) not in _F:
+        tf = skia.Typeface.MakeFromFile(arq); assert tf, arq
+        f = skia.Font(tf, z); f.setSubpixel(True); _F[z, arq] = f
+    return _F[z, arq]
 OURO, CLARO, VERM = (240, 200, 130), (255, 250, 242), (226, 52, 48)
 G = {}
 def carrega():
@@ -118,10 +122,10 @@ def quadro(f):
     h, wd = G["hw"]; rgba = np.dstack([(o*255+.5).astype(np.uint8), np.full((h, wd), 255, np.uint8)]); im = skia.Image.fromarray(np.ascontiguousarray(rgba), colorType=skia.kRGBA_8888_ColorType)
     sf = skia.Surface(W, H); cv = sf.getCanvas(); cv.translate(540, 960+tr); cv.scale(z, z); cv.translate(-540-tr*.35, -cy+(cy-960)*(1-1/z)*0); cv.translate(0, (cy-960)*1.0)
     q = (cy-960)*(z-1)/z; cv.translate(0, -q); cv.drawImageRect(im, skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.CubicResampler.CatmullRom()))
-    def tx(s, z, x, y, a, cor=CLARO, tr=0., centro=False, grad=False):
+    def tx(s, z, x, y, a, cor=CLARO, tr=0., centro=False, grad=False, arq=FONTE):
         """letra de cartaz: espacada, com sombra macia, brilho leve e degrade de luz"""
         if a <= 0: return
-        ft = fonte(z); lg = [ft.measureText(c)+tr for c in s]
+        ft = fonte(z, arq); lg = [ft.measureText(c)+tr for c in s]
         if centro: x -= (sum(lg)-tr)/2
         ps = [skia.Point(x+sum(lg[:i]), y) for i in range(len(s))]; b = skia.TextBlob.MakeFromPosText(s, ps, ft)
         def pinta(p, dy=0): cv.drawTextBlob(b, 0, dy, p)
@@ -132,12 +136,20 @@ def quadro(f):
         if grad:
             baixo = tuple(int(v*.66) for v in cor); p.setShader(skia.GradientShader.MakeLinear([skia.Point(0, y-z*.72), skia.Point(0, y)], [skia.Color(*cor), skia.Color(*baixo)])); p.setAlphaf(a)
         pinta(p)
-    tx("DOR DA DISCIPLINA", 46, 72, 912, 1-.5*foco, tr=4)
-    tx("DOR DO", 46, 690, 1516, .5+.5*foco, tr=4); tx("ARREPENDIMENTO", 46, 690, 1564, .5+.5*foco, tr=4)
-    cv.resetMatrix(); ga_ = 1-ss(t, ti-.1, ti+.1)         # titulo respira: espacamento abre devagar
-    tx(GANCHO[0], 118, W/2, 196, ga_, tr=5+.38*T, centro=True, grad=True); tx(GANCHO[1], 60, W/2, 270, ga_, OURO, 9+.46*T, True)
-    q0, q1 = ti+.6, ti+1.75
-    tx(FINAL[0], 104, W/2, 196, ss(t, q0, q0+.35), tr=5+.9*max(0, t-q0), centro=True, grad=True); tx(FINAL[1], 104, W/2, 306, ss(t, q1, q1+.3), VERM, 5+.9*max(0, t-q1), True, True)
+    if USUARIO:                                           # impacto / basica / classica
+        tx("Dor da disciplina", 37, 72, 908, 1-.5*foco, arq=CLASSICA)
+        tx("Dor do", 37, 690, 1510, .5+.5*foco, arq=CLASSICA); tx("arrependimento", 37, 690, 1554, .5+.5*foco, arq=CLASSICA)
+        cv.resetMatrix(); ga_ = 1-ss(t, ti-.1, ti+.1); q0, q1 = ti+.6, ti+1.75
+        tx("DUAS DORES", 150, W/2, 204, ga_, tr=3+.35*T, centro=True, grad=True, arq=IMPACTO); tx("VOCÊ ESCOLHE UMA", 41, W/2, 274, ga_, OURO, 8+.35*T, True, arq=BASICA)
+        soco = 1+.22*(1-ss(t, q1, q1+.14))                # a ultima frase entra com um soco
+        tx("UMA DOR PASSA", 46, W/2, 158, ss(t, q0, q0+.3), tr=9+.7*max(0, t-q0), centro=True, arq=BASICA); tx("A OUTRA FICA", round(158*soco, 1), W/2, 306+(soco-1)*60, ss(t, q1, q1+.12), VERM, 3+.7*max(0, t-q1), True, True, arq=IMPACTO)
+    else:
+        tx("DOR DA DISCIPLINA", 46, 72, 912, 1-.5*foco, tr=4)
+        tx("DOR DO", 46, 690, 1516, .5+.5*foco, tr=4); tx("ARREPENDIMENTO", 46, 690, 1564, .5+.5*foco, tr=4)
+        cv.resetMatrix(); ga_ = 1-ss(t, ti-.1, ti+.1)         # titulo respira: espacamento abre devagar
+        tx(GANCHO[0], 118, W/2, 196, ga_, tr=5+.38*T, centro=True, grad=True); tx(GANCHO[1], 60, W/2, 270, ga_, OURO, 9+.46*T, True)
+        q0, q1 = ti+.6, ti+1.75
+        tx(FINAL[0], 104, W/2, 196, ss(t, q0, q0+.35), tr=5+.9*max(0, t-q0), centro=True, grad=True); tx(FINAL[1], 104, W/2, 306, ss(t, q1, q1+.3), VERM, 5+.9*max(0, t-q1), True, True)
     return sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[:, :, :3]
 def by(f): return np.ascontiguousarray(quadro(f)).tobytes()
 if __name__ == "__main__":
