@@ -6,7 +6,7 @@ Angulos de braco: 0 = pra baixo, 90 = pra frente, 180 = pra cima, negativo = pra
 import math
 import skia
 
-BRANCO, FUNDO_MEMBRO, PRETO = 0xFFFFFFFF, 0xFFD9CACB, 0xFF000000
+BRANCO, FUNDO_MEMBRO = 0xFFFFFFFF, 0xFFD9CACB
 # unidades da folha de poses (cabeca com raio externo 68)
 CAB_R, ANEL, TRACO = 68, 22, 27
 TRONCO, BRACO, ANTEB, COXA, CANELA, PE = 130, 80, 80, 92, 92, 30
@@ -65,8 +65,8 @@ def desenha(cv, p, e=.5, alpha=1.0):
     perna(p["fx"], p["fy"], FUNDO_MEMBRO)
     hx, hy = ang(180 - p["lean"] * .75 - p["head"], (CAB_R + 22) * e)
     cab = (omb[0] + hx, omb[1] + hy)
-    linha([omb, cab], FUNDO_MEMBRO, 23)
-    cv.drawCircle(*cab, (CAB_R - ANEL / 2) * e, skia.Paint(AntiAlias=True, Color=PRETO))
+    linha([omb, (omb[0] + hx * .27, omb[1] + hy * .27)], FUNDO_MEMBRO, 23)   # pescoco para no anel
+    # cabeca vazada: so o anel
     cv.drawCircle(*cab, (CAB_R - ANEL / 2) * e, skia.Paint(
         AntiAlias=True, Color=BRANCO, Style=skia.Paint.kStroke_Style, StrokeWidth=ANEL * e))
     # tronco levemente curvo
