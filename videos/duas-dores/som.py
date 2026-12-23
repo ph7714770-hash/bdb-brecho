@@ -1,0 +1,42 @@
+"""Trilha e efeitos 100% sintetizados (sem direitos autorais de terceiros)."""
+import numpy as np
+from scipy.io import wavfile
+from scipy.signal import butter, sosfilt
+SR = 48000
+
+def gera(saida, dur, ev):
+    N = int(dur * SR); mix = np.zeros((N, 2)); rng = np.random.default_rng(3)
+    def poe(t, s, g=1., pan=0.):
+        i = int(t * SR); s = s[:max(0, N - i)]
+        mix[i:i+len(s), 0] += s * g * (1 - max(0, pan)); mix[i:i+len(s), 1] += s * g * (1 + min(0, pan))
+    eixo = lambda d: np.arange(int(d * SR)) / SR
+    ruido = lambda d: rng.standard_normal(int(d * SR))
+    filt = lambda s, f, tipo: sosfilt(butter(2, f, tipo, fs=SR, output="sos"), s)
+    def nota(f, d=2.2):
+        t = eixo(d); s = sum(a * np.sin(2*np.pi*f*k*t) * np.exp(-t*(1.6+k*1.3)) for k, a in ((1, 1), (2, .45), (3, .18), (4, .08)))
+        return s * np.minimum(1, t / .004)
+    midi = lambda n: 440 * 2 ** ((n - 69) / 12)
+    # piano em la menor ate o impacto; depois so notas graves e soltas
+    imp = ev["impacto"]; acordes = [(57, 64, 69, 72), (53, 60, 65, 69), (48, 55, 64, 67), (55, 62, 67, 71)]
+    passo, i = .29, 0
+    while i * passo < imp - .15:
+        ac = acordes[(i // 6) % 4]; poe(i*passo, nota(midi(ac[(0, 1, 2, 3, 2, 1)[i % 6]])), .13, (-.25, .25)[i % 2]); i += 1
+    for dt, n in ((.9, 45), (.9, 57), (1.75, 52), (2.75, 41), (2.75, 53), (3.4, 45)):
+        if imp + dt < dur: poe(imp + dt, nota(midi(n), 3), .17)
+    def espeto(t, g):
+        e = eixo(.16); poe(t, filt(ruido(.16), [1800, 7000], "band") * np.exp(-e*60), .5*g)
+        poe(t, np.sin(2*np.pi*(95*e - 90*e*e)) * np.exp(-e*22), .5*g)
+    def vento(t0, t1, g, f=(400, 2600)):
+        d = t1 - t0; e = eixo(d); s = filt(ruido(d), list(f), "band"); poe(t0, s * np.sin(np.pi*np.minimum(1, e/d))**1.5, g)
+    for t in ev["passos"]: espeto(t, .8)
+    vento(ev["pulo"] - .05, ev["pulo"] + .4, .16)
+    a, b = ev["desA"]; vento(a, b + .3, .17, (300, 1800))
+    a, b = ev["desB"]; vento(a, b + .1, .19, (300, 1800)); vento(b, imp, .13, (700, 3500))
+    e = eixo(1.1); poe(imp, np.sin(2*np.pi*(38*e + 60*(1-np.exp(-e*18))/18)) * np.exp(-e*4.5), 1.0)
+    espeto(imp, 1.6); espeto(imp + .05, 1.1); espeto(ev["passo2"], 1.2)
+    e = eixo(dur - imp); poe(imp, (np.sin(2*np.pi*55*e) + .5*np.sin(2*np.pi*55.4*e)) * np.minimum(1, e/.8), .06)
+    # reverb curto
+    for d, g in ((.031, .22), (.047, .18), (.071, .13), (.113, .1), (.173, .07)):
+        k = int(d*SR); mix[k:] += mix[:-k, ::-1] * g
+    mix[-int(.25*SR):] *= np.linspace(1, 0, int(.25*SR))[:, None]
+    wavfile.write(saida, SR, (np.tanh(mix * 1.1) * .9 * 32767).astype(np.int16))

@@ -1,0 +1,6 @@
+skia-python
+numpy
+scipy
+pillow
+fonttools
+brotli
