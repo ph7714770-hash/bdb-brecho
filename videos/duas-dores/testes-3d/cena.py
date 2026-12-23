@@ -23,7 +23,6 @@ def mat(nome, cor, rough=.5, metal=0., emis=0., spec=.5, coat=0.):
 def lin(h): return tuple(((int(h[i:i+2], 16)/255+.055)/1.055)**2.4 for i in (0, 2, 4))
 BRANCO = mat("branco", (.93, .93, .93), .42, emis=.24)
 TRAS = mat("tras", lin("D9CACB"), .5, emis=.10)
-PRETO = mat("preto", (.001, .001, .001), .6, spec=.1)
 SANGUE = mat("sangue", (.32, .002, .004), .12, spec=.7, coat=1)
 FAISCA = mat("faisca", (1, .30, .04), emis=9)
 
@@ -92,7 +91,6 @@ def boneco(p):
     giro = (Vector(CAM[N])-Vector(c)).to_track_quat('Z', 'Y').to_euler() if N in CAM else (math.pi/2, 0, 0)
     bpy.ops.mesh.primitive_torus_add(major_radius=(CAB_R-ANEL/2)*E*U, minor_radius=ANEL*E*U/2, major_segments=96, minor_segments=24, location=c, rotation=giro)
     o = bpy.context.object; o.data.materials.append(BRANCO); o.data.polygons.foreach_set("use_smooth", [True]*len(o.data.polygons))
-    bpy.ops.mesh.primitive_cylinder_add(vertices=64, radius=(CAB_R-ANEL/2)*E*U, depth=.03, location=c, rotation=giro); bpy.context.object.data.materials.append(PRETO)
     n = p["bend"]*E; l = math.hypot(*omb); m = (omb[0]/2+omb[1]/l*n, omb[1]/2-omb[0]/l*n)
     tubo([w(tuple((1-t)**2*0+2*t*(1-t)*m[i]+t*t*omb[i] for i in (0, 1)), 0) for t in np.linspace(0, 1, 14)], r, BRANCO)
     perna(p["nx"], p["ny"], -.09, BRANCO); braco(p["na1"], p["na2"], -.13, BRANCO)
