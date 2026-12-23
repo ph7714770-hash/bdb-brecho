@@ -4,6 +4,13 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 SR = 48000
 
+def amostra(nome):
+    """som real (CC0) de assets/som, estereo 48 kHz, pico 1"""
+    import os, subprocess
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "som", nome+".flac")
+    b = subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    a = np.frombuffer(b, np.float32).reshape(-1, 2).astype(float); return a/max(1e-6, abs(a).max())
+
 def gera(saida, dur, ev):
     N = int(dur * SR); mix = np.zeros((N, 2)); rng = np.random.default_rng(3)
     def poe(t, s, g=1., pan=0.):
@@ -42,5 +49,11 @@ def gera(saida, dur, ev):
     # reverb curto
     for d, g in ((.031, .22), (.047, .18), (.071, .13), (.113, .1), (.173, .07)):
         k = int(d*SR); mix[k:] += mix[:-k, ::-1] * g
+    for t, nome, g, ancora, corte in ev.get("amostras", ()):   # ancora: "pico" encaixa o ponto mais forte em t; "fim" termina em t
+        a = amostra(nome); 
+        if corte: a = a[:int(corte*SR)]; k = min(len(a), int(.15*SR)); a[-k:] *= np.linspace(1, 0, k)[:, None]
+        i = int(t*SR)-(int(abs(a).max(1).argmax()) if ancora == "pico" else len(a) if ancora == "fim" else 0)
+        if i < 0: a = a[-i:]; i = 0
+        a = a[:max(0, N-i)]; mix[i:i+len(a)] += a*g
     mix[-int(.25*SR):] *= np.linspace(1, 0, int(.25*SR))[:, None]
     wavfile.write(saida, SR, (np.tanh(mix * 1.1) * .9 * 32767).astype(np.int16))

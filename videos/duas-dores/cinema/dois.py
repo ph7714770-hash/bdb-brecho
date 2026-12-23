@@ -8,8 +8,18 @@ import render as R
 from boneco import desenha, CANAIS
 P, OUT = sys.argv[1], sys.argv[2]; FPS, DUR, SUB = 30, 11.0, 10; W, H = 1080, 1920
 ss, ti = R.ss, R.ti
-GANCHO, FINAL = ["Duas dores.", "Você escolhe uma."], ["Uma dor passa.", "A outra fica."]
-SOM = dict(passos=[.43, 1.5], pulo=R.TA_PULO, desA=(R.TA_POUSO, R.pistaA.t1), desB=(R.TB, R.TB_LIP), impacto=ti, passo2=ti+2.04, silencio=(ti-.36, ti))
+GANCHO, FINAL = ["DUAS DORES", "VOCÊ ESCOLHE UMA"], ["UMA DOR PASSA", "A OUTRA FICA"]
+FONTE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fontes", "LeagueGothic-Regular.ttf"); _F = {}
+def fonte(z):
+    if z not in _F: _F[z] = skia.Font(skia.Typeface.MakeFromFile(FONTE), z); _F[z].setSubpixel(True)
+    return _F[z]
+OURO, CLARO, VERM = (240, 200, 130), (255, 250, 242), (226, 52, 48)
+SOM = dict(passos=[.43, 1.5], pulo=R.TA_PULO, desA=(R.TA_POUSO, R.pistaA.t1), desB=(R.TB, R.TB_LIP), impacto=ti, passo2=ti+2.04, silencio=(ti-.36, ti), amostras=[
+    (0, "bass-rumble-long", .28, "ini", 0), (.43, "impact-medium-hard", .42, "pico", 0), (1.5, "impact-medium-hard", .42, "pico", 0),
+    (R.TA_PULO+.12, "whoosh-fast-medium", .38, "pico", 0), (R.TA_POUSO, "cinematic-metal-big", .24, "pico", 1.2), (R.TA_POUSO+.45, "whoosh-slow-hard", .30, "pico", 0),
+    (R.TB+.02, "cinematic-metal-big", .20, "pico", 1.2), (R.TB+.75, "whoosh-slow-hard", .34, "pico", 0), (ti-.38, "riser-2s-soft", .26, "fim", 0),
+    (ti, "cinematic-slam-massive", .85, "pico", 0), (ti, "impact-heavy-hard", .55, "pico", 0), (ti+.03, "bass-sub-drop-long", .45, "ini", 0), (ti+.15, "cinematic-thunder-massive", .22, "ini", 0),
+    (ti+2.04, "impact-deep-hard", .5, "pico", 0)])
 G = {}
 def carrega():
     if G: return
@@ -47,7 +57,14 @@ for pista, a, b, n in ((R.pistaA, R.TA_POUSO, R.pistaA.t1, 260), (R.pistaB, R.TB
 GO = []
 for (x, y), q, n, v in ((R.P2, .43, 14, .75), (R.P3, 1.5, 14, .75), (R.Q1, ti, 24, 1), (R.Q2, ti+.02, 24, 1), (R.Q3, ti+2.04, 16, .8)):
     for _ in range(n): GO.append((q, x, y-6, rg.uniform(-210, 210)*v, rg.uniform(-470, -130)*v, rg.uniform(1.8, 4.6)))
-def camada(t, fn):
+PO = [(rg.uniform(0, W), rg.uniform(0, H), rg.uniform(-9, 9), rg.uniform(-14, 5), rg.uniform(.7, 2.0) if rg.random() < .88 else rg.uniform(3, 6), rg.uniform(0, 6.28)) for _ in range(330)]
+def poeira(cv, t):
+    for x, y, vx, vy, r, f in PO:                         # graos no ar; perto da lente ficam grandes e macios
+        X, Y = (x+vx*t+9*math.sin(t*.5+f)) % W, (y+vy*t+6*math.cos(t*.4+f)) % H; a = (.55+.45*math.sin(t*1.1+f))*(1 if r < 2.5 else .22)
+        p = skia.Paint(AntiAlias=True, Color=skia.Color(255, 255, 255, int(230*a)))
+        if r > 2.5: p.setMaskFilter(skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, r*.35))
+        cv.drawCircle(X, Y, r, p)
+def camada(t, fn, SUB=SUB):
     """desenha em RGBA com borrao de movimento"""
     h, w = G["hw"]; ac = np.zeros((h, w, 4), np.float32)
     for i in range(SUB):
@@ -96,6 +113,7 @@ def quadro(f):
         o = 1-(1-o)*(1-(LEVE(al, 24*k)*.13+LEVE(al, 8*k, 2)*.09)[..., None]*luz*br)
         e = 5*k; bo = (np.clip(al-shift(gf(al, 1.6*k), (.5*e, -e), order=1), 0, 1)*al)[..., None]*.55
         cor = cam[..., :3]*(1-fr); o = o*(1-al[..., None]) + (cor*(1-bo)+luz*bo*al[..., None])*br
+    lz = np.stack([LEVE(o[..., c], 14*k) for c in range(3)], -1); po = camada(t, poeira, 2)[..., 3:]; o = o+po*np.clip(lz*2.1-.04, 0, 1)*(1-np.clip(aA+aB, 0, 1)[..., None])*(1-o)   # so aparece onde ha luz
     if fa is not None: o = 1-(1-o)*(1-np.clip(fa[..., :3]*1.5, 0, 1))
     if any(0 < t-q < .8 for q, *_ in GO): go = camada(t, gotas); o = o*(1-go[..., 3:]) + go[..., :3]
     # camera: quase fixa, avanca de leve para o caminho ativo e treme nos impactos
@@ -105,16 +123,26 @@ def quadro(f):
     h, wd = G["hw"]; rgba = np.dstack([(o*255+.5).astype(np.uint8), np.full((h, wd), 255, np.uint8)]); im = skia.Image.fromarray(np.ascontiguousarray(rgba), colorType=skia.kRGBA_8888_ColorType)
     sf = skia.Surface(W, H); cv = sf.getCanvas(); cv.translate(540, 960+tr); cv.scale(z, z); cv.translate(-540-tr*.35, -cy+(cy-960)*(1-1/z)*0); cv.translate(0, (cy-960)*1.0)
     q = (cy-960)*(z-1)/z; cv.translate(0, -q); cv.drawImageRect(im, skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.CubicResampler.CatmullRom()))
-    c = R.rec()
-    def tx(s, ft, x, y, a, centro=False):
+    def tx(s, z, x, y, a, cor=CLARO, tr=0., centro=False, grad=False):
+        """letra de cartaz: espacada, com sombra macia, brilho leve e degrade de luz"""
         if a <= 0: return
-        if centro: x -= ft.measureText(s)/2
-        cv.drawString(s, x, y, ft, skia.Paint(AntiAlias=True, Color=skia.Color(0, 0, 0, int(200*a)), MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 7))); cv.drawString(s, x, y, ft, skia.Paint(AntiAlias=True, Color=skia.Color(255, 255, 255, int(255*a))))
-    tx(R.ROTULO_A, c["r"], 95, 916, 1-.5*foco)
-    for i, s in enumerate(R.ROTULO_B): tx(s, c["r"], 690, 1520+i*46, .5+.5*foco)
-    cv.resetMatrix()
-    for i, s in enumerate(GANCHO): tx(s, c["h"], W/2, 222+i*66, 1-ss(t, ti-.1, ti+.1), True)
-    for i, s in enumerate(FINAL): tx(s, c["h"], W/2, 222+i*66, ss(t, ti+.9+i*1.3, ti+1.2+i*1.3), True)
+        ft = fonte(z); lg = [ft.measureText(c)+tr for c in s]
+        if centro: x -= (sum(lg)-tr)/2
+        ps = [skia.Point(x+sum(lg[:i]), y) for i in range(len(s))]; b = skia.TextBlob.MakeFromPosText(s, ps, ft)
+        def pinta(p, dy=0): cv.drawTextBlob(b, 0, dy, p)
+        bl = lambda q: skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, q)
+        pinta(skia.Paint(AntiAlias=True, Color=skia.Color(0, 0, 0, int(190*a)), MaskFilter=bl(z*.14)), z*.03)
+        pinta(skia.Paint(AntiAlias=True, Color=skia.Color(*cor, int(70*a)), MaskFilter=bl(z*.22)))
+        p = skia.Paint(AntiAlias=True, Color=skia.Color(*cor, int(255*a)))
+        if grad:
+            baixo = tuple(int(v*.66) for v in cor); p.setShader(skia.GradientShader.MakeLinear([skia.Point(0, y-z*.72), skia.Point(0, y)], [skia.Color(*cor), skia.Color(*baixo)])); p.setAlphaf(a)
+        pinta(p)
+    tx("DOR DA DISCIPLINA", 46, 72, 912, 1-.5*foco, tr=4)
+    tx("DOR DO", 46, 690, 1516, .5+.5*foco, tr=4); tx("ARREPENDIMENTO", 46, 690, 1564, .5+.5*foco, tr=4)
+    cv.resetMatrix(); ga_ = 1-ss(t, ti-.1, ti+.1)         # titulo respira: espacamento abre devagar
+    tx(GANCHO[0], 118, W/2, 196, ga_, tr=5+.55*t, centro=True, grad=True); tx(GANCHO[1], 60, W/2, 270, ga_, OURO, 9+.7*t, True)
+    q0, q1 = ti+.9, ti+2.2
+    tx(FINAL[0], 104, W/2, 196, ss(t, q0, q0+.35), tr=5+.9*max(0, t-q0), centro=True, grad=True); tx(FINAL[1], 104, W/2, 306, ss(t, q1, q1+.3), VERM, 5+.9*max(0, t-q1), True, True)
     return sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[:, :, :3]
 def by(f): return np.ascontiguousarray(quadro(f)).tobytes()
 if __name__ == "__main__":
