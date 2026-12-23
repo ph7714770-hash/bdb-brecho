@@ -32,6 +32,10 @@ def gera(saida, dur, ev):
     vento(ev["pulo"] - .05, ev["pulo"] + .4, .16)
     a, b = ev["desA"]; vento(a, b + .3, .17, (300, 1800))
     a, b = ev["desB"]; vento(a, b + .1, .19, (300, 1800)); vento(b, imp, .13, (700, 3500))
+    if "silencio" in ev:                      # tudo some e fica so o coracao antes da queda
+        a, b = (int(x*SR) for x in ev["silencio"]); r = int(.12*SR); env = np.ones(N); env[a:b] = .10; env[a-r:a] = np.linspace(1, .10, r); mix *= env[:, None]
+        for t, g in ((ev["silencio"][0]+.05, .5), (ev["silencio"][0]+.24, .38)):
+            e = eixo(.3); poe(t, np.sin(2*np.pi*(58*e-40*e*e))*np.exp(-e*16)*np.minimum(1, e/.006), g)
     e = eixo(1.1); poe(imp, np.sin(2*np.pi*(38*e + 60*(1-np.exp(-e*18))/18)) * np.exp(-e*4.5), 1.0)
     espeto(imp, 1.6); espeto(imp + .05, 1.1); espeto(ev["passo2"], 1.2)
     e = eixo(dur - imp); poe(imp, (np.sin(2*np.pi*55*e) + .5*np.sin(2*np.pi*55.4*e)) * np.minimum(1, e/.8), .06)
