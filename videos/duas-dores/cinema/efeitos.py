@@ -67,5 +67,5 @@ def gera(saida, dur):
     n = int(1.7*SR); e = np.arange(n)/SR; ir = rng.standard_normal((n, 2))*np.exp(-e*4.2)[:, None]; ir[:int(.012*SR)] = 0; ir = filt(ir, [180, 4200], "band"); ir /= np.sqrt((ir**2).sum(0))
     mix = seco+np.stack([fftconvolve(sala[:, c], ir[:, c])[:N] for c in (0, 1)], 1)*.9
     mix = filt(mix, 28, "high"); mix[-int(.35*SR):] *= np.linspace(1, 0, int(.35*SR))[:, None]
-    mix /= np.abs(mix).max(); mix = np.tanh(mix*2.9)/np.tanh(2.9)*.80; wavfile.write(saida, SR, (mix*32767).astype(np.int16)); return mix
+    mix /= np.abs(mix).max(); mix = np.tanh(mix*3.8)/np.tanh(3.8)*.80; wavfile.write(saida, SR, (mix*32767).astype(np.int16)); return mix
 if __name__ == "__main__": gera(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else ritmo.DUR)
