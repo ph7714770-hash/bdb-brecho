@@ -63,7 +63,7 @@ def camada(t, fn, SUB=SUB, v=1.):
     """desenha em RGBA com borrao de movimento"""
     h, w = G["hw"]; ac = np.zeros((h, w, 4), np.float32)
     for i in range(SUB):
-        sf = skia.Surface(w, h); cv = sf.getCanvas(); cv.clear(0); cv.scale(w/W, h/H); fn(cv, t+i/SUB*.4/FPS*v)
+        sf = skia.Surface(w, h); cv = sf.getCanvas(); cv.clear(0); cv.scale(w/W, h/H); fn(cv, t+i/SUB*.5/FPS*v)
         q = sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType).astype(np.float32); q[..., :3] *= q[..., 3:]/255; ac += q
     return ac/(255*SUB)
 def bon(lado):
@@ -112,7 +112,7 @@ def quadro(f):
     if fa is not None: o = 1-(1-o)*(1-np.clip(fa[..., :3]*1.5, 0, 1))
     if any(0 < t-q < .8 for q, *_ in GO): go = camada(t, gotas, v=v); o = o*(1-go[..., 3:]) + go[..., :3]
     # camera: quase fixa, avanca de leve para o caminho ativo e treme nos impactos
-    z = 1+.045*ss(t, 0, 4.4)-.045*ss(t, 4.4, 5.3)+.05*ss(t, 5.1, ti)+.03*ss(t, ti+.1, DUR); cy = 960-90*ss(t, 0, 4.4)+90*ss(t, 4.4, 5.3)+110*ss(t, 5.1, ti)
+    z = 1+.045*ss(t, 0, 4.4)-.045*ss(t, 4.4, 5.3)+.05*ss(t, 5.1, ti)+.03*ss(t, ti+.1, ti+4)+.075*(math.exp(-(t-ti)*3.2) if t >= ti else 0)+.03*ss(t, R.TB_LIP, ti); cy = 960-90*ss(t, 0, 4.4)+90*ss(t, 4.4, 5.3)+110*ss(t, 5.1, ti)
     tr = sum(a*math.exp(-(t-q)*9)*math.sin((t-q)*70) for q, a in ((.43, 4), (1.5, 4), (ti, 22), (ti+2.04, 9)) if t >= q)
     o = np.clip(o + (np.random.default_rng(f).normal(0, 1, o.shape[:2])*.009)[..., None], 0, 1)
     h, wd = G["hw"]; rgba = np.dstack([(o*255+.5).astype(np.uint8), np.full((h, wd), 255, np.uint8)]); im = skia.Image.fromarray(np.ascontiguousarray(rgba), colorType=skia.kRGBA_8888_ColorType)
@@ -136,7 +136,7 @@ def quadro(f):
     tx("DOR DO", 46, 690, 1516, .5+.5*foco, tr=4); tx("ARREPENDIMENTO", 46, 690, 1564, .5+.5*foco, tr=4)
     cv.resetMatrix(); ga_ = 1-ss(t, ti-.1, ti+.1)         # titulo respira: espacamento abre devagar
     tx(GANCHO[0], 118, W/2, 196, ga_, tr=5+.38*T, centro=True, grad=True); tx(GANCHO[1], 60, W/2, 270, ga_, OURO, 9+.46*T, True)
-    q0, q1 = ti+.9, ti+2.2
+    q0, q1 = ti+.6, ti+1.75
     tx(FINAL[0], 104, W/2, 196, ss(t, q0, q0+.35), tr=5+.9*max(0, t-q0), centro=True, grad=True); tx(FINAL[1], 104, W/2, 306, ss(t, q1, q1+.3), VERM, 5+.9*max(0, t-q1), True, True)
     return sf.makeImageSnapshot().toarray(colorType=skia.kRGBA_8888_ColorType)[:, :, :3]
 def by(f): return np.ascontiguousarray(quadro(f)).tobytes()

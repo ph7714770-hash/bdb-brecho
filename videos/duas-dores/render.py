@@ -3,6 +3,8 @@ import io, math, os, subprocess, sys
 from bisect import bisect_right
 from multiprocessing import Pool
 import numpy as np
+from scipy.interpolate import PchipInterpolator
+from boneco import ang, joelho, CAB_R, TRONCO, BRACO, ANTEB
 import skia
 from fontTools.ttLib import TTFont
 from boneco import desenha, CANAIS
@@ -110,9 +112,43 @@ KB += [
 ]
 TB_LIP = pistaB.t1
 lx, ly, la = pistaB.em(TB_LIP)
-vy0 = -min(620, abs(pistaB.v1 * math.sin(math.radians(la))))
 POUSO = (768, 1238)
-TB_IMP = TB_LIP + (-vy0 + math.sqrt(vy0**2 + 2*G*(POUSO[1]-ly))) / G
+# mortal de costas com fisica: centro de massa em arco balistico e giro com momento angular constante
+SUBIDA = 205                                              # altura do centro de massa acima da saida (px)
+def massa(v):
+    """centro de massa e inercia (em torno dele) no referencial do corpo"""
+    e = E; dx, dy = ang(180-v[3], TRONCO*e); pts = [((0, 0), (dx, dy), 43.)]
+    hx, hy = ang(180-v[3]*.75-v[5], (CAB_R+22)*e); c = (dx+hx, dy+hy); pts.append((c, c, 9.))
+    for fx, fy in (v[6:8], v[8:10]):
+        k, a = joelho(fx, fy, e); pts += [((0, 0), k, 11.), (k, a, 6.5)]
+    for a1, a2 in (v[10:12], v[12:14]):
+        x, y = ang(a1, BRACO*e); u, w = ang(a2, ANTEB*e); q = (dx+x, dy+y); pts += [((dx, dy), q, 3.5), (q, (q[0]+u, q[1]+w), 3.)]
+    M = sum(p[2] for p in pts); mx = sum((p[0][0]+p[1][0])/2*p[2] for p in pts)/M; my = sum((p[0][1]+p[1][1])/2*p[2] for p in pts)/M; I = 0
+    for a, b, m in pts:
+        cx, cy = (a[0]+b[0])/2-mx, (a[1]+b[1])/2-my; I += m*(cx*cx+cy*cy+((a[0]-b[0])**2+(a[1]-b[1])**2)/12)
+    return mx, my, I/M+150
+def gira(x, y, g): c, q = math.cos(math.radians(g)), math.sin(math.radians(g)); return x*c-y*q, x*q+y*c
+class Mortal:
+    # k do voo: (lean, bend, head, pe perto, pe longe, braco perto, braco longe)
+    def __init__(s, ini, fim):
+        K_ = [(0, ini), (.13, [0, 0, -14, -14, -14, 10, 90, -4, 88, 168, 178, 156, 170]),            # estica e joga os bracos pra cima
+              (.24, [0, 0, 4, -6, -8, 34, 74, 26, 78, 128, 150, 118, 142]),
+              (.40, [0, 0, 44, 22, 22, 40, 20, 45, 29, 62, 104, 54, 98]),                              # encolhe: joelhos no peito, maos na canela
+              (.60, [0, 0, 47, 24, 26, 41, 18, 46, 27, 60, 104, 52, 98]),
+              (.76, [0, 0, 16, 8, 14, 32, 74, 48, 60, 74, 96, 58, 84]),                                # abre procurando o chao
+              (.90, [0, 0, 2, 0, 12, -6, 88, 34, 78, 112, 130, 98, 118])]
+        K_ = [(k, np.array(v, float) if len(v) == 14 else np.array([0, 0, 0]+list(v[2:]), float)) for k, v in K_]+[(1, fim)]
+        s.ks = PchipInterpolator([k for k, _ in K_], np.array([v for _, v in K_])); s.ini, s.fim = ini, fim
+        a, b = massa(ini), massa(fim); g0 = ini[2]; ax, ay = gira(a[0], a[1], g0)
+        s.c0 = (ini[0]+ax, ini[1]+ay); s.c1 = (fim[0]+b[0], fim[1]+b[1]); s.vy = -math.sqrt(2*G*SUBIDA)
+        s.T = (-s.vy+math.sqrt(s.vy**2+2*G*(s.c1[1]-s.c0[1])))/G
+        k = np.linspace(0, 1, 400); w = np.array([1/massa(s.ks(q))[2] for q in k]); w *= np.minimum(1, .35+k/.10*.65); an = np.r_[0, np.cumsum((w[1:]+w[:-1])/2)]; s.k, s.an = k, g0+(-360-g0)*an/an[-1]
+    def em(s, u):
+        k = min(1, max(0, u/s.T)); v = s.ks(k).copy(); g = float(np.interp(k, s.k, s.an)); mx, my, _ = massa(v); mx, my = gira(mx, my, g)
+        v[0] = s.c0[0]+(s.c1[0]-s.c0[0])*k-mx; v[1] = s.c0[1]+s.vy*u+G*u*u/2-my; v[2] = g; return v
+_fim = K(0, "lin", POUSO, W_(Q1), W_(Q2), 8, 0, 0, na=(130, 160), fa=(120, 150))[2]
+MORTAL = Mortal(sentado(pistaB, TB_LIP, (150, 170), (135, 155)), _fim)
+TB_IMP = TB_LIP + MORTAL.T
 ti = TB_IMP
 def Z(dt): return ti + dt
 KI = [
@@ -162,14 +198,7 @@ def poseB(t):
         k = min(1, (t - TB) / .4)
         return sentado(pistaB, t, (60 + 90*k, 90 + 80*k), (80 + 55*k, 110 + 45*k))
     if t < ti:
-        T = ti - TB_LIP; u = t - TB_LIP; k = u / T
-        s = sentado(pistaB, TB_LIP, (150, 170), (135, 155)); b = KI[0][2].copy()
-        # mortal de costas; pernas recolhidas no meio
-        meio = s.copy(); meio[3] = 30; meio[6:10] = (34, 34, 42, 26); meio[10:] = (70, 110, 80, 120)
-        v = mistura(s, meio, k/.4) if k < .55 else mistura(meio, b, (k-.55)/.4)
-        v[2] = s[2] + (-360 - s[2]) * (k**.9)
-        v[0] = lx + (POUSO[0]-lx)*k; v[1] = ly + vy0*u + G*u*u/2
-        return v
+        return MORTAL.em(t - TB_LIP)
     v = toca(KI, t); u = t - ti
     tr = 1.1 if u > .3 else 0            # tremor de dor (so tronco e bracos)
     v[3] += math.sin(t*47)*tr; v[10] += math.sin(t*53)*2*tr; v[12] += math.sin(t*41)*2*tr

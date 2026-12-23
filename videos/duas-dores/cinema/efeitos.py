@@ -56,7 +56,7 @@ def gera(saida, dur):
     trilho(R.pistaA, V(R.TA_POUSO), V(R.pistaA.t1), .42, .80); poe(V(R.pistaA.t1)+.12, tom(le("perc_swoosh"), 1.05), .20, 1040, .4, True)
     # caminho 2
     poe(V(R.TB), tom(le("perc_impact2"), 1.05), .34, 120, .35); trilho(R.pistaB, V(R.TB), V(R.TB_LIP), .46, .70)
-    poe((V(R.TB_LIP)+ti)/2+.02, tom(le("perc_swoosh"), .62), .34, 720, .4, True)
+    poe(V(R.TB_LIP)+.05, le("pedra_0"), .22, 640, .4); poe(V(R.TB_LIP+.5*R.MORTAL.T), tom(le("perc_swoosh"), .74), .40, 720, .4, True)
     w = tom(le("ambi_dark_woosh"), 1.5); q = int((.55)*SR); p = int(abs(w).max(1).argmax()); w = w[max(0, p-q):p]*np.linspace(0, 1, min(p, q))[:, None]**1.5; poe(ti-.10-len(w)/SR, w, .42, 740, .2)   # ar puxa e corta seco antes da queda
     # queda
     espeto(ti, 740, 1.25, 6, 6); espeto(ti+.035, 860, 1.0, 3, 3)
@@ -67,5 +67,5 @@ def gera(saida, dur):
     n = int(1.7*SR); e = np.arange(n)/SR; ir = rng.standard_normal((n, 2))*np.exp(-e*4.2)[:, None]; ir[:int(.012*SR)] = 0; ir = filt(ir, [180, 4200], "band"); ir /= np.sqrt((ir**2).sum(0))
     mix = seco+np.stack([fftconvolve(sala[:, c], ir[:, c])[:N] for c in (0, 1)], 1)*.9
     mix = filt(mix, 28, "high"); mix[-int(.35*SR):] *= np.linspace(1, 0, int(.35*SR))[:, None]
-    mix /= np.abs(mix).max(); mix = np.tanh(mix*3.8)/np.tanh(3.8)*.80; wavfile.write(saida, SR, (mix*32767).astype(np.int16)); return mix
+    mix /= np.abs(mix).max(); mix = np.tanh(mix*3.4)/np.tanh(3.4)*.74; wavfile.write(saida, SR, (mix*32767).astype(np.int16)); return mix
 if __name__ == "__main__": gera(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else ritmo.DUR)
