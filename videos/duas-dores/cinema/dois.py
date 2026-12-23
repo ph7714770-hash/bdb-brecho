@@ -14,12 +14,6 @@ def fonte(z):
     if z not in _F: _F[z] = skia.Font(skia.Typeface.MakeFromFile(FONTE), z); _F[z].setSubpixel(True)
     return _F[z]
 OURO, CLARO, VERM = (240, 200, 130), (255, 250, 242), (226, 52, 48)
-SOM = dict(passos=[.43, 1.5], pulo=R.TA_PULO, desA=(R.TA_POUSO, R.pistaA.t1), desB=(R.TB, R.TB_LIP), impacto=ti, passo2=ti+2.04, silencio=(ti-.36, ti), amostras=[
-    (0, "bass-rumble-long", .28, "ini", 0), (.43, "impact-medium-hard", .42, "pico", 0), (1.5, "impact-medium-hard", .42, "pico", 0),
-    (R.TA_PULO+.12, "whoosh-fast-medium", .38, "pico", 0), (R.TA_POUSO, "cinematic-metal-big", .24, "pico", 1.2), (R.TA_POUSO+.45, "whoosh-slow-hard", .30, "pico", 0),
-    (R.TB+.02, "cinematic-metal-big", .20, "pico", 1.2), (R.TB+.75, "whoosh-slow-hard", .34, "pico", 0), (ti-.38, "riser-2s-soft", .26, "fim", 0),
-    (ti, "cinematic-slam-massive", .85, "pico", 0), (ti, "impact-heavy-hard", .55, "pico", 0), (ti+.03, "bass-sub-drop-long", .45, "ini", 0), (ti+.15, "cinematic-thunder-massive", .22, "ini", 0),
-    (ti+2.04, "impact-deep-hard", .5, "pico", 0)])
 G = {}
 def carrega():
     if G: return
@@ -153,10 +147,10 @@ if __name__ == "__main__":
         n = min(5, len(fs)); o = Image.new("RGB", (n*(lg+4), -(-len(fs)//n)*(al+4)))
         for i, a in enumerate(q): o.paste(Image.fromarray(a).resize((lg, al), Image.LANCZOS), (i%n*(lg+4), i//n*(al+4)))
         o.save(OUT); sys.exit()
-    import som; wav = "/tmp/dois.wav"; som.gera(wav, DUR, SOM)
+    import efeitos; wav = OUT+".wav"; efeitos.gera(wav, DUR)
     ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "1080x1920", "-r", str(FPS), "-i", "-", "-i", wav, "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
-        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-af", "loudnorm=I=-14:TP=-2:LRA=11,aresample=192000,alimiter=limit=0.7:level=false",
+        "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-c:v", "libx264", "-crf", "18", "-preset", "medium", 
         "-ar", "48000", "-c:a", "aac", "-b:a", "192k", "-t", str(DUR), "-movflags", "+faststart", OUT], stdin=subprocess.PIPE)
     with Pool(4) as p:
         for q in p.imap(by, range(int(FPS*DUR)), 2): ff.stdin.write(q)
-    ff.stdin.close(); sys.exit(ff.wait())
+    ff.stdin.close(); r = ff.wait(); os.remove(wav); sys.exit(r)
