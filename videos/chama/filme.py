@@ -266,7 +266,7 @@ def letras(cv, t, fB, clar):
     tx(cv, "2026", IMP, 150, 270, 330, 1-.55*mor, m(BR, (168, 176, 190), mor), 4, True)
     tx(cv, "2027", IMP, 150, 810, 330, 1, m(BR, OU, .75*q), 4, True, ((255, 140, 40), min(1, .30*q+.6*clar)))
     a = ss(t, T_CINZA+.75, T_CINZA+1.25); tx(cv, "DEIXA AS CINZAS.", BAS, 46, 270, 404, a*.92, (212, 217, 227), 4)
-    a = ss(t, 10.0, 10.3); tx(cv, "LEVA O FOGO.", BAS, 46, 810, 404, a, (255, 226, 176), 4, False, ((255, 140, 40), .5))
+    a = ss(t, 10.0, 10.3); tx(cv, "LEVE O FOGO.", BAS, 46, 810, 404, a, (255, 226, 176), 4, False, ((255, 140, 40), .5))
 def by_(f): return np.ascontiguousarray(quadro(f)).tobytes()
 if __name__ == "__main__":
     if OUT.endswith(".png"):
