@@ -1,78 +1,61 @@
-"""python sons.py <saida.wav>: so gravacoes reais CC0 (som/ e ../duas-dores/assets/som), sem musica, no tempo da animacao."""
+"""python sons.py <saida.wav>: poucas gravacoes limpas (CC0), uma por acao, presas aos tempos da animacao. Sem musica, sem chiado continuo."""
 import sys, os, subprocess, math
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, sosfiltfilt, fftconvolve
+from scipy.ndimage import gaussian_filter1d, minimum_filter1d
 import cena as C
-from cena import DUR, INI, T_TOCA, T_FOGO, T_APAGA, T_CINZA, T_ANDA, TP, NP
-SR = 48000; _c = {}
+from cena import DUR, INI, T_FOGO, T_APAGA, T_CINZA
+SR = 48000; N = int(DUR*SR); rng = np.random.default_rng(3); seco, sala = np.zeros((N, 2)), np.zeros((N, 2)); _c = {}
 def le(n):
+    """mono, sem silencio no comeco, pico 1"""
     if n not in _c:
-        p = next(q for d in (AQUI+"/som/", AQUI+"/../duas-dores/assets/som/") for e in (".ogg", ".flac") for q in [d+n+e] if os.path.exists(q))
-        a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float); _c[n] = a/abs(a).max()
+        p = next(AQUI+"/som/"+n+e for e in (".mp3", ".flac", ".ogg") if os.path.exists(AQUI+"/som/"+n+e)); a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"], capture_output=True, check=True).stdout, np.float32).astype(float); _c[n] = a/abs(a).max()
     return _c[n]
-def tom(a, v): x = np.arange(0, len(a)-1, v); return np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in (0, 1)], 1)
-def filt(a, f, tipo): return sosfiltfilt(butter(2, f, tipo, fs=SR, output="sos"), a, axis=0)
-def pan(a, p): p = np.clip(p, -1, 1)*.6; return a*np.stack([np.cos((p+1)*np.pi/4), np.sin((p+1)*np.pi/4)], -1)*1.414
-N = int(DUR*SR); rng = np.random.default_rng(8); seco, sala = np.zeros((N, 2)), np.zeros((N, 2)); T = np.arange(N)/SR
-def poe(t, a, g, x=540, rev=.25, pico=False):
-    a = pan(a, x/540-1)*g; i = int((t+INI)*SR)-(int(abs(a).max(1).argmax()) if pico else 0)
-    if i < 0: a = a[-i:]; i = 0
-    k = min(len(a), int(.004*SR)); a = a.copy(); a[-k:] *= np.linspace(1, 0, k)[:, None]; a = a[:max(0, N-i)]; seco[i:i+len(a)] += a; sala[i:i+len(a)] += a*rev
-def cauda(a, d): return a*np.exp(-np.arange(len(a))/SR*d)[:, None]
-def chama(env, x, g, v, corte):
-    """fogo continuo: graos longos e sobrepostos da gravacao de lanca-chamas, com volume da chama desenhada"""
-    f = filt(tom(le("flamer"), v), corte, "band"); f /= abs(f).max(); t = -INI
-    while t < DUR-INI-.05:
-        n = int(rng.uniform(.16, .30)*SR); i = rng.integers(int(.06*SR), max(int(.07*SR), len(f)-n-int(.05*SR))); a = f[i:i+n]*np.hanning(len(f[i:i+n]))[:, None]; e = np.interp(t+.1, T[::480]-INI, env); k = np.interp(t, T[::480]-INI, x)
-        if e > .01: poe(t, a, g*e*rng.uniform(.7, 1.2), k, .12)
-        t += .055
-def estalos(env, x, taxa, g):
-    """lenha estalando: transientes curtissimos de pedra e osso"""
-    fo = ["osso_0", "osso_2", "osso_3", "pedra_0", "pedra_3", "lamina_4"]; t = -INI
-    while t < DUR-INI-.1:
-        t += rng.exponential(1/taxa); e = np.interp(t, T[::480]-INI, env)
-        if e <= .02 or rng.random() > e: continue
-        a = tom(le(fo[rng.integers(len(fo))]), rng.uniform(1.6, 3.4)); p = int(abs(a).max(1).argmax()); a = cauda(filt(a[max(0, p-60):p+int(.05*SR)], 1400, "high"), rng.uniform(70, 220)); poe(t, a/abs(a).max(), g*rng.uniform(.12, 1)**1.8, np.interp(t, T[::480]-INI, x), .5)
-q = T[::480]-INI; eA = np.array([C.altA(t) for t in q]); eB = np.array([C.altB(t) for t in q]); xA = np.array([C.cab("a", t)[0] for t in q]); xB = np.array([C.cab("b", t)[0] for t in q]); eB = eB*np.clip(1-(xB-1080)/520, 0, 1)
-pes = np.array([1-C.ss(t, 6.2, 7.6) for t in q])
-chama(eA, xA, .15, 1.25, [260, 5200]); chama(pes*.6, xA-60, .08, 1.5, [400, 6500]); chama(eB, xB, .30, .72, [70, 4200]); chama(eB, xB, .12, 1.1, [500, 7500])
-estalos(np.clip(eA*.8+pes*.5, 0, 1), xA, 9, .30); estalos(np.minimum(eB, 1), xB, 11, .40)
-# ar do ambiente
-a = filt(le("ambi_sauna")[int(.5*SR):int(6*SR)], 600, "low"); a /= abs(a).max(); k = SR; j = np.ones(len(a)); j[:k] = np.sqrt(np.linspace(0, 1, k)); j[-k:] = j[:k][::-1]; cama = np.zeros((N+2*len(a), 2)); i = 0
-while i < N+k: cama[i:i+len(a)] += a*j[:, None]; i += len(a)-k
-seco += cama[k:k+N]*.045
-# maos no muro de luz, passo atras
-poe(1.0, tom(le("perc_impact2"), 1.7), .20, 500, .6, True); poe(1.0, tom(le("pedra_0"), 1.3), .10, 500, .5)
-poe(1.85, tom(le("perc_impact2"), 1.45), .26, 580, .6, True)
-pisa = lambda t, x, g: (poe(t, cauda(filt(tom(le("perc_door"), 1.35), 1500, "low"), 14), .55*g, x, .3, True), poe(t, cauda(filt(tom(le("pedra_3"), 1.5), 900, "high"), 25), .10*g, x, .4))
-pisa(3.0, 850, .8); pisa(5.8, 760, .55); poe(3.05, tom(le("perc_swash"), .8), .08, 560, .4, True)
-# 2026 chega: passos no carvao, um pe arrasta
-for t, x, g, arr in ((-1.28, 110, .8, 0), (-.80, 220, .55, 1), (-.40, 384, .9, 0), (.12, 350, .5, 1)):
-    pisa(t, x, .9*g)
-    for _ in range(16): a = tom(le(["pedra_0", "pedra_3", "pedra_6"][rng.integers(3)]), rng.uniform(1.5, 3)); p = int(abs(a).max(1).argmax()); poe(t+rng.uniform(-.02-.30*arr, .09), cauda(filt(a[max(0, p-80):p+int(.05*SR)], 700, "high"), 60), .10*g*rng.uniform(.3, 1), x, .3)
-# a labareda atravessa: ronco que caminha da esquerda para a direita e cresce
-f = filt(tom(le("flamer"), .95), [120, 6500], "band"); t = 3.55
-while t < T_FOGO+.15:
-    n = int(.20*SR); i = rng.integers(int(.06*SR), len(f)-n-100); u = (t-3.55)/(T_FOGO-3.55); poe(t, f[i:i+n]*np.hanning(n)[:, None], (.12+.42*u)*rng.uniform(.8, 1.2), 440+230*u, .2); t += .045
-poe(T_TOCA+.13, cauda(tom(le("flamer_switch"), 1.25), 3), .42, 590, .4, True)
-# a chama quase morre, o ar e puxado... e pega
-w = tom(le("ambi_dark_woosh"), 1.7); p = int(abs(w).max(1).argmax()); w = w[max(0, p-int(.75*SR)):p]; w = w*np.linspace(0, 1, len(w))[:, None]**1.8; poe(T_FOGO-.06-len(w)/SR, w, .42, 560, .2)
-poe(T_FOGO, tom(le("flamer_switch"), .9), .75, 600, .3, True); poe(T_FOGO+.01, tom(le("fireball"), .62), .95, 640, .4, True); poe(T_FOGO+.05, tom(le("fireball"), .38), .60, 640, .4, True)
-b = le("misc_cineboom"); b = b[max(0, int(abs(b).max(1).argmax())-int(.03*SR)):int(5*SR)]; poe(T_FOGO, b*np.exp(-np.maximum(0, np.arange(len(b))/SR-.10)*2.4)[:, None], .62, 540, .1, True); poe(T_FOGO, tom(le("perc_impact1"), .7), .40, 600, .5)
-# 2026 apaga: chiado que morre
-g = le("gas_leak"); g = np.tile(g, (1+int(1.6*SR)//len(g), 1))[:int(1.6*SR)]; poe(T_APAGA-.08, cauda(filt(g, [2200, 11000], "band"), 3.2), .34, 440, .5); poe(T_APAGA-.05, cauda(tom(le("ambi_swoosh"), 1.2), 2.5), .10, 440, .5)
-# vira cinza: centenas de graos de pedra caindo
-for t in np.sort(np.concatenate([rng.normal(T_CINZA+.62, .22, 150), rng.uniform(T_CINZA+.1, T_CINZA+2.1, 45)])):
-    a = tom(le(["pedra_0", "pedra_3", "pedra_6", "osso_6"][rng.integers(4)]), rng.uniform(1.1, 2.6)); p = int(abs(a).max(1).argmax()); poe(max(0, t), cauda(filt(a[max(0, p-100):p+int(.09*SR)], 500, "high"), rng.uniform(30, 90)), .13*rng.uniform(.2, 1)*(1 if t < T_CINZA+1.2 else .4), 330+rng.normal(0, 60), .4)
-poe(T_CINZA+.45, tom(le("pedra_6"), .75), .34, 330, .5); poe(T_CINZA+.62, tom(le("pedra_0"), .6), .30, 330, .5); poe(T_CINZA+.70, cauda(filt(tom(le("perc_impact1"), .75), 700, "low"), 5), .42, 330, .4, True); poe(T_CINZA+.55, tom(le("perc_swash"), .55), .10, 330, .5, True)
-# frase final, passos que vao embora
-poe(10.05, tom(le("perc_impact1"), .62), .55, 700, .5, True); poe(10.05, cauda(tom(le("fireball"), .8), 3), .22, 800, .4, True)
-for i in range(NP):
-    t = T_ANDA+TP*(i+1.0); x = C.XB+C.cen[i+1]
-    if t < DUR-INI-.1: pisa(t, x, .85*max(0, 1-max(0, x-1000)/700))
-n = int(1.5*SR); e = np.arange(n)/SR; ir = rng.standard_normal((n, 2))*np.exp(-e*4.6)[:, None]; ir[:int(.012*SR)] = 0; ir = filt(ir, [200, 4800], "band"); ir /= np.sqrt((ir**2).sum(0))
-mix = seco+np.stack([fftconvolve(sala[:, c], ir[:, c])[:N] for c in (0, 1)], 1)*.9; mix = filt(mix, 28, "high"); k = int(.5*SR); mix[-k:] *= np.linspace(1, 0, k)[:, None]
-mix /= abs(mix).max(); G = float(os.environ.get("GANHO", 4.0)); mix = np.tanh(mix*G)/np.tanh(G)*.62; wavfile.write(sys.argv[1], SR, (mix*32767).astype(np.int16))
-r = [np.sqrt((mix[int(t*SR):int((t+.5)*SR)]**2).mean()) for t in np.arange(0, DUR, .5)]; print("dB a cada .5s", [round(20*math.log10(v+1e-6)) for v in r])
+def tom(a, v): return np.interp(np.arange(0, len(a)-1, v), np.arange(len(a)), a)
+def filt(a, f, tipo): return sosfiltfilt(butter(2, f, tipo, fs=SR, output="sos"), a)
+def env(a, sobe, desce): n = np.arange(len(a))/SR; return a*np.minimum(1, n/max(sobe, 1e-4))*np.minimum(1, (len(a)/SR-n)/desce)
+def poe(t, a, g, x=540, rev=.15, pico=False):
+    """t = instante em que o som bate (inicio, ou o pico se pico=True); x = posicao na tela, pode variar"""
+    i = int((t+INI)*SR)-(int(abs(a).argmax()) if pico else 0); p = (np.clip(np.broadcast_to(x, a.shape)/540-1, -1, 1)*.6+1)*math.pi/4; b = np.stack([np.cos(p), np.sin(p)], 1)*1.414*a[:, None]*10**(g/20)
+    if i < 0: b = b[-i:]; i = 0
+    b = b[:max(0, N-i)]; seco[i:i+len(b)] += b; sala[i:i+len(b)] += b*rev
+q = np.arange(0, N, 480)/SR-INI; TT = np.arange(N)/SR-INI
+serie = lambda f: np.interp(TT, q, gaussian_filter1d(np.array([f(t) for t in q]), 3))
+# 1. fogueira: uma gravacao so, corrida, baixinha; silencia logo antes de a cabeca acender
+f1 = filt(filt(le("campfire-1"), 120, "high"), 7500, "low"); f1 /= np.sqrt((f1**2).mean())
+def fogueira(vel, ini, g, vol, x): a = tom(np.roll(f1, -int(ini*SR)), vel); a = np.tile(a, 2)[:N]; poe(-INI, a*vol, g, x, .05)
+sil = serie(lambda t: 1-.92*(C.ss(t, 4.12, 4.34)-C.ss(t, T_FOGO-.02, T_FOGO+.02)))
+fogueira(1.0, 0, -37, serie(lambda t: min(1.2, C.altA(t)))*sil, serie(lambda t: C.cab("a", t)[0]))
+fogueira(.86, 6.2, -33, serie(lambda t: (t > T_FOGO)*min(1.15, C.altB(t))*max(0, 1-max(0, C.cab("b", t)[0]-1080)/420)), serie(lambda t: C.cab("b", t)[0]))
+# 2. passos: o 2026 pisa em carvao (granulado), o 2027 em piso liso
+for n, (t, x, quem, forca, arr, dur) in enumerate(C.pisadas()):
+    if t > DUR-INI-.05: continue
+    v = rng.uniform(.93, 1.07); g = 20*math.log10(forca)-max(0, x-1080)/60
+    if quem == "a":
+        poe(t, tom(le(f"footstep_snow_00{n%5}"), .86*v), -17+g, x, .10); poe(t, tom(le("footstep_carpet_001"), .8*v), -22+g, x, .10)
+        if arr: a = env(tom(filt(le("cloth1"), 250, "high"), .8*v), .10, .12); poe(t-dur*.75, a, -29, x-40, .08)                    # o pe que arrasta
+    else: poe(t, tom(le(f"footstep_concrete_00{n%4}"), .82*v), -20+g, x, .45); poe(t, tom(le("footstep_carpet_000"), .9*v), -23+g, x, .35)
+# 3. maos na parede de luz
+def mao(t, g, x, v): poe(t, tom(le("footstep_carpet_003"), v), g, x, .35); poe(t+.005, tom(le("foley-glass-touch"), v*.8), g-9, x, .6)
+mao(.40, -13, 520, .85); mao(1.98, -20, 560, 1.05); mao(7.40, -21, 560, 1.0)
+# 4. o fogo atravessa: um sopro so, da esquerda para a direita, com o pico quando a labareda entra na cabeca
+a = tom(filt(le("whoosh-slow-hard"), 5200, "low"), .52); k = int(abs(a).argmax()); n = np.arange(len(a)); poe(3.98, a, -13, np.interp((n-k)/SR, [-.45, 0, .45], [430, 580, 680]), .20, True)
+a = env(tom(le("reverse-whoosh-medium-soft"), .9), .05, .01); a = a[:int(abs(a).argmax())+400]; poe(T_FOGO-.02-len(a)/SR, a, -20, 640, .2)
+# 5. a cabeca acende: a unica batida forte
+poe(T_FOGO, tom(le("boom-hit-medium"), .92), -8, 600, .12, True); a = tom(le("fireball"), .78); poe(T_FOGO+.05, a, -10, 640, .22, True)
+a = env(tom(filt(le("fireball"), 1800, "low"), .42), .02, .8); poe(T_FOGO+.18, a, -17, 660, .25, True)
+# 6. o 2026 apaga: sopro curto e macio
+a = env(tom(filt(filt(le("hiss-1"), 5500, "low"), 700, "high"), .62), .02, .6); a /= abs(a).max(); poe(T_APAGA-.10, a, -25, 440, .3)
+# 7. joelhos cedem, corpo vira cinza e assenta
+poe(6.88, tom(le("cloth3"), .8), -26, 380, .15); poe(7.42, tom(le("cloth1"), .75), -22, 350, .2); poe(7.50, tom(le("impactSoft_heavy_000"), .95), -16, 340, .2)
+for t, g, v in ((7.98, -21, .60), (8.12, -19, .72), (8.27, -17, .55), (8.41, -16, .64), (8.56, -19, .80), (8.74, -23, .95), (8.97, -28, 1.1), (9.25, -32, 1.2)): a = le(f"footstep_snow_00{rng.integers(5)}"); poe(t, tom(a, v), g, 330+rng.uniform(-50, 50), .15)
+poe(8.40, tom(le("impactSoft_heavy_002"), .85), -15, 330, .2)
+# sala curta e discreta, limitador suave no lugar de volume forcado
+n = int(.9*SR); e = np.arange(n)/SR; ir = rng.standard_normal((n, 2))*np.exp(-e*8)[:, None]; ir[:int(.010*SR)] = 0; ir = np.stack([filt(ir[:, c], [250, 3800], "band") for c in (0, 1)], 1); ir /= np.sqrt((ir**2).sum(0))
+mix = seco+np.stack([fftconvolve(sala[:, c], ir[:, c])[:N] for c in (0, 1)], 1)*.7; mix = np.stack([filt(mix[:, c], 32, "high") for c in (0, 1)], 1); k = int(.35*SR); mix[-k:] *= np.linspace(1, 0, k)[:, None]; mix[:480] *= np.linspace(0, 1, 480)[:, None]
+mix *= 10**(float(os.environ.get("GANHO", 8))/20); teto = .74; g = np.minimum(1, teto/np.maximum(1e-9, abs(mix).max(1))); g = gaussian_filter1d(minimum_filter1d(g, int(.012*SR)), int(.002*SR)); r = np.empty(N); s = 1.; al = math.exp(-1/(.16*SR))
+for i in range(N): s = min(g[i], 1-(1-s)*al); r[i] = s
+mix = np.clip(mix*r[:, None], -teto, teto); print("limitador: reducao maxima %.1f dB" % (20*math.log10(r.min()))); wavfile.write(sys.argv[1], SR, (mix*32767).astype(np.int16))
+b = [np.sqrt((mix[int(t*SR):int((t+.25)*SR)]**2).mean()) for t in np.arange(0, DUR, .25)]; print("dB a cada .25s", [round(20*math.log10(v+1e-6)) for v in b])

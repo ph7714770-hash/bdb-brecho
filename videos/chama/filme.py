@@ -172,7 +172,7 @@ def quadro(f):
     if fu is not None: L = L*(1-.35*np.clip(fu, 0, 1)[..., None])+fu[..., None]*(col((.30, .35, .43))+col((.10, .05, .02))*quente)*.75
     fagu = camada(t, fagulha, 3); L += leve(fagu[..., 3], 16*k)[..., None]*col((1, .42, .10))*1.3
     # luz ondula no muro onde as maos tocam
-    for q, tm in (("a", 1.0), ("b", 1.85), ("b", T_FOGO)):
+    for q, tm in (("a", .42), ("b", 1.98), ("b", T_FOGO), ("b", 7.40)):
         u = t-tm
         if 0 < u < 1.1: r = 900*u; L += (np.exp(-((np.abs(Y-1085)-r)/70)**2)*np.exp(-(X-MURO)**2/90)*(1-u/1.1)*(3 if tm == T_FOGO else 1.2))[..., None]*col((.8, .9, 1))
     # ---- 2026: carvao
@@ -227,8 +227,8 @@ def letras(cv, t, fB, clar):
     mor = ss(t, 6.4, 7.5); q = min(1, fB); m = lambda a, b, u: tuple(int(x+(y-x)*u) for x, y in zip(a, b)); BR, OU = (255, 250, 242), (255, 206, 128)
     tx(cv, "2026", IMP, 150, 270, 330, 1-.55*mor, m(BR, (168, 176, 190), mor), 4, True)
     tx(cv, "2027", IMP, 150, 810, 330, 1, m(BR, OU, .75*q), 4, True, ((255, 140, 40), min(1, .30*q+.6*clar)))
-    a = ss(t, T_APAGA+.55, T_APAGA+.95); tx(cv, "APAGOU.", BAS, 42, 270, 402, a*.85, (205, 211, 222), 8)
-    u = t-10.05; a = ss(u, 0, .16); s = 1+.16*(1-ss(u, 0, .18)); tx(cv, "A CHAMA, NÃO.", BAS, round(44*s, 1), 810, 402, a, (255, 226, 176), 6, False, ((255, 140, 40), .5))
+    a = ss(t, T_CINZA+.75, T_CINZA+1.25); tx(cv, "DEIXA AS CINZAS.", BAS, 46, 270, 404, a*.92, (212, 217, 227), 4)
+    a = ss(t, 10.0, 10.3); tx(cv, "LEVA O FOGO.", BAS, 46, 810, 404, a, (255, 226, 176), 4, False, ((255, 140, 40), .5))
 def by_(f): return np.ascontiguousarray(quadro(f)).tobytes()
 if __name__ == "__main__":
     if OUT.endswith(".png"):
