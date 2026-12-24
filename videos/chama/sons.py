@@ -33,13 +33,20 @@ fogueira(.86, 6.2, -33, serie(lambda t: (t > T_FOGO)*min(1.15, C.altB(t))*max(0,
 for n, (t, x, quem, forca, arr, dur) in enumerate(C.pisadas()):
     if t > DUR-INI-.05: continue
     v = rng.uniform(.93, 1.07); g = 20*math.log10(forca)-max(0, x-1080)/60
-    if quem == "a":
-        poe(t, tom(le(f"footstep_snow_00{n%5}"), .86*v), -17+g, x, .10); poe(t, tom(le("footstep_carpet_001"), .8*v), -22+g, x, .10)
-        if arr: a = env(tom(filt(le("cloth1"), 250, "high"), .8*v), .10, .12); poe(t-dur*.75, a, -29, x-40, .08)                    # o pe que arrasta
+    if quem == "a":                                       # joelhos e maos no carvao; quando se arrasta, so o rocar do corpo
+        if t > .5 and x > 480: continue
+        if not arr: poe(t, tom(le(f"footstep_snow_00{n%5}"), .80*v), -14+g, x, .08); poe(t, tom(le("footstep_carpet_001"), .72*v), -19+g, x, .08)
     else: poe(t, tom(le(f"footstep_concrete_00{n%4}"), .82*v), -20+g, x, .45); poe(t, tom(le("footstep_carpet_000"), .9*v), -23+g, x, .35)
 # 3. maos na parede de luz
 def mao(t, g, x, v): poe(t, tom(le("footstep_carpet_003"), v), g, x, .35); poe(t+.005, tom(le("foley-glass-touch"), v*.8), g-9, x, .6)
-mao(.40, -13, 520, .85); mao(1.98, -20, 560, 1.05); mao(7.40, -21, 560, 1.0)
+mao(.40, -14, 520, .85); mao(1.06, -17, 520, .92); mao(2.05, -20, 560, 1.05); mao(7.40, -21, 560, 1.0)
+# desaba de barriga e se arrasta: um raspao por puxada, no ritmo do corpo
+poe(-1.55, tom(le("impactSoft_heavy_000"), .9), -12, 330, .15, True); poe(-1.55, tom(le("cloth1"), .7), -16, 330, .12, True); poe(-1.53, tom(le("footstep_snow_002"), .6), -14, 330, .1)
+def arrasta(t0, t1, g, x):
+    a = np.concatenate([tom(le(f"footstep_snow_00{i}"), v)[:int(.16*SR)] for i, v in ((3, .55), (0, .62), (4, .5), (1, .6))]); m = int((t1-t0)*SR); b = np.zeros(m)
+    for i in range(7): c = tom(le(f"footstep_snow_00{i%5}"), rng.uniform(.42, .6))[:int(.22*SR)]; c = env(c, .03, .10); k = int(m*i/8); c = c[:m-k]; b[k:k+len(c)] += c*rng.uniform(.5, 1)
+    c = tom(filt(le("cloth3"), 200, "high"), .42)[:m]; b[:len(c)] += c*.5; poe(t0, env(b, .10, .20), g, x, .08)
+arrasta(-1.12, -.62, -20, 350); arrasta(-.42, .06, -21, 400); arrasta(.66, 1.30, -23, 400)
 # 4. o fogo atravessa: um sopro so, da esquerda para a direita, com o pico quando a labareda entra na cabeca
 a = tom(filt(le("whoosh-slow-hard"), 5200, "low"), .52); k = int(abs(a).argmax()); n = np.arange(len(a)); poe(3.98, a, -13, np.interp((n-k)/SR, [-.45, 0, .45], [430, 580, 680]), .20, True)
 a = env(tom(le("reverse-whoosh-medium-soft"), .9), .05, .01); a = a[:int(abs(a).argmax())+400]; poe(T_FOGO-.02-len(a)/SR, a, -20, 640, .2)
@@ -51,6 +58,7 @@ a = env(tom(filt(filt(le("hiss-1"), 5500, "low"), 700, "high"), .62), .02, .6); 
 # 7. joelhos cedem, corpo vira cinza e assenta
 poe(6.88, tom(le("cloth3"), .8), -26, 380, .15); poe(7.42, tom(le("cloth1"), .75), -22, 350, .2); poe(7.50, tom(le("impactSoft_heavy_000"), .95), -16, 340, .2)
 for t, g, v in ((7.98, -21, .60), (8.12, -19, .72), (8.27, -17, .55), (8.41, -16, .64), (8.56, -19, .80), (8.74, -23, .95), (8.97, -28, 1.1), (9.25, -32, 1.2)): a = le(f"footstep_snow_00{rng.integers(5)}"); poe(t, tom(a, v), g, 330+rng.uniform(-50, 50), .15)
+for t, v, g in ((8.62, 1.25, -21), (8.74, 1.5, -25), (8.93, 1.1, -26)): poe(t, tom(le("foley-wood-touch"), v), g, 340, .2)          # flechas caem no monte
 poe(8.40, tom(le("impactSoft_heavy_002"), .85), -15, 330, .2)
 # sala curta e discreta, limitador suave no lugar de volume forcado
 n = int(.9*SR); e = np.arange(n)/SR; ir = rng.standard_normal((n, 2))*np.exp(-e*8)[:, None]; ir[:int(.010*SR)] = 0; ir = np.stack([filt(ir[:, c], [250, 3800], "band") for c in (0, 1)], 1); ir /= np.sqrt((ir**2).sum(0))

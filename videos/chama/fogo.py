@@ -9,7 +9,7 @@ from cena import CHAO, MURO, FPS, DUR, INI, E, ss
 PX, X0, Y0, NX, NY = 2.0, -220, 330, 810, 540               # celula de 2 px; dominio com folga nas bordas
 SUBS = 3; DT = 1/FPS/SUBS
 def roda(q0=0, q1=None):
-    cv2.setNumThreads(2); rng = np.random.default_rng(3); jj, ii = np.mgrid[0:NY, 0:NX].astype(np.float32); X, Y = X0+(ii+.5)*PX, Y0+(jj+.5)*PX
+    cv2.setNumThreads(1); rng = np.random.default_rng(3); jj, ii = np.mgrid[0:NY, 0:NX].astype(np.float32); X, Y = X0+(ii+.5)*PX, Y0+(jj+.5)*PX
     u, v, T = (np.zeros((NY, NX), np.float32) for _ in range(3)); k2 = (2-2*np.cos(2*np.pi*fftfreq(NY)))[:, None]+(2-2*np.cos(2*np.pi*rfftfreq(NX)))[None]; k2[0, 0] = 1
     borda = np.clip(np.minimum(np.minimum(ii, NX-1-ii), np.minimum(jj, NY-1-jj))/30, 0, 1); chao = Y > CHAO+2
     def leva(f, bx, by): return cv2.remap(f, bx, by, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT)
@@ -79,7 +79,7 @@ def roda(q0=0, q1=None):
             f = irfft2(rfft2((np.roll(u, -1, 1)-np.roll(u, 1, 1)+np.roll(v, -1, 0)-np.roll(v, 1, 0))*.5-expa)/-k2, s=T.shape).astype(np.float32); u -= (np.roll(f, -1, 1)-np.roll(f, 1, 1))*.5; v -= (np.roll(f, -1, 0)-np.roll(f, 1, 0))*.5; u[sol] = 0; v[sol] = 0
             u *= borda*(1-.9*DT); v *= borda*(1-.9*DT); u0, v0 = u, v; u, v = advecta(u0, u0, v0), advecta(v0, u0, v0); T = advecta(T, u0, v0)
             # ---- resfria: vida curta do lado velho, longa no novo; labareda da passagem vive mais
-            vida = np.where(esq, .20+.16*min(1.5, fA)+.35*pu, .34+.16*min(1.3, fB)); vida = np.where(Y > 1230, .24, vida); vida = np.where(~esq & (Y > by+66), .07, vida); vida = np.where(esq & (Y > ay+70) & (Y < 1230), .10, vida)
+            vida = np.where(esq, .20+.16*min(1.5, fA)+.35*pu, .34+.16*min(1.3, fB)); vida = np.where((Y > 1230) & ((np.abs(X-ax) > 95) | (Y > ay+70)), .24, vida); vida = np.where(~esq & (Y > by+66), .07, vida); vida = np.where(esq & (Y > ay+70) & (Y < 1230), .10, vida); vida = np.where(esq & (Y < 1230) & (np.abs(X-ax) > 170) & (pu < .05), .12, vida)
             topo = np.where(esq, np.interp(ay-Y, [130, 250], [1, .16]), np.interp(by-Y, [270, 410], [1, .13])).astype(np.float32); vida = vida*topo
             T = np.maximum(0, T-DT/vida*(.55+.65*(1-np.clip(T, 0, 1)))*np.clip(1+.35*nz, .35, 2)).astype(np.float32); T[par] = 0
             if (~esq).any() and fB < .02 and an == 0 and pu == 0: T[~esq] *= .8
@@ -106,4 +106,10 @@ def cor(T):
     """temperatura -> luz linear: vermelho escuro, laranja, amarelo, quase branco"""
     p = [0, .10, .24, .44, .66, .86, 1.0]; r = [0, .10, .85, 1.8, 2.6, 3.2, 3.7]; g = [0, .006, .09, .40, 1.0, 1.75, 2.45]; b = [0, .001, .008, .030, .10, .36, .95]; return np.stack([np.interp(T, p, c) for c in (r, g, b)], -1).astype(np.float32)
 if __name__ == "__main__":
-    q, f = roda(*map(int, sys.argv[2:4])); np.savez_compressed(sys.argv[1], T=q, F=f)
+    if len(sys.argv) > 2: q, f = roda(*map(int, sys.argv[2:4]))
+    else:                                                 # tres trechos ao mesmo tempo, emendados em momentos calmos
+        from multiprocessing import Pool
+        c = [0, round((2.8+INI)*FPS), round((9.6+INI)*FPS), round(DUR*FPS)]
+        with Pool(3) as p: r = p.starmap(roda, list(zip(c, c[1:])))
+        q, f = np.concatenate([a for a, _ in r]), np.concatenate([b for _, b in r])
+    np.savez_compressed(sys.argv[1], T=q, F=f)
