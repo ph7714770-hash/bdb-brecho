@@ -1,10 +1,11 @@
-"""python filme.py <pasta dos passes> <saida.mp4 | folha.png t1,t2,... [largura]>: compoe bonecos 2D, fogo, cinza, fumaca e letras no mundo 3D."""
+"""python filme.py <pasta dos passes; fogo.npz dentro dela> <saida.mp4 | folha.png t1,t2,... [largura]>: compoe bonecos 2D, fogo, cinza, fumaca e letras no mundo 3D."""
 import sys, os, math, random, subprocess
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI)
-import numpy as np, skia
+import numpy as np, skia, cv2
 from multiprocessing import Pool
 from scipy.ndimage import gaussian_filter as gf, zoom as zm, shift, map_coordinates as mc
 import cena as C
+import fogo as FO
 from cena import ss, E, CHAO, MURO, FPS, DUR, T_FOGO, T_APAGA, T_CINZA
 P, OUT = sys.argv[1], sys.argv[2]; W, H, SUB = 1080, 1920, 6
 A_ = os.path.join(AQUI, "..", "duas-dores", "assets"); U_ = A_+"/fontes-usuario/"; LG = A_+"/fontes/LeagueGothic-Regular.ttf"
@@ -24,6 +25,7 @@ def carrega():
     G["base"][:, :int(536*h/H)] *= 1+.45*np.clip((np.arange(h)/h*H-1230)/60, 0, 1)[:, None, None]
     h, w = G["base"].shape[:2]; G["k"] = h/H; G["y"], G["x"] = np.mgrid[0:h, 0:w].astype(np.float32)/G["k"]
     G["n1"], G["n2"], G["n3"] = ruido(512, 1), ruido(512, 2, 5), ruido(512, 3, 6)
+    v = G["velho"]; G["v_lf"] = np.stack([cv2.GaussianBlur(v[..., c], (0, 0), 26*G["k"]) for c in range(3)], -1); G["v_det"] = np.clip(v/np.maximum(G["v_lf"], 1e-4), 0, 5); abre_fogo()
     G["vin"] = (1-.42*np.clip((np.hypot(G["x"]/W-.5, (G["y"]/H-.52)*1.02)-.32)/.42, 0, 1)**1.6)[..., None]
 M1 = np.array([[.842479, .0784336, .0792237], [.0423283, .878469, .0791661], [.0423757, .0784336, .879142]], np.float32); M2 = np.linalg.inv(M1).astype(np.float32)
 def agx(x, e=1.):
@@ -48,20 +50,15 @@ def boneco(q):
         a = skia.Path(); a.moveTo(*j["quadril"]); a.quadTo(*j["meio"], *j["ombro"]); cv.drawPath(a, skia.Paint(AntiAlias=True, Color=B, Style=skia.Paint.kStroke_Style, StrokeWidth=TR, StrokeCap=skia.Paint.kRound_Cap))
         linha(cv, j["pp"], B); linha(cv, j["bp"], B)
     return fn
-# ---------- fogo: gota deformada por ruido que sobe; cor pela temperatura ----------
-def chama(rgb, x, y, alt, larg, t, sem, dobra=0., forca=1.):
-    """soma na imagem linear uma chama com base em (x, y)"""
-    if alt < 6: return
-    k = G["k"]; h, w = rgb.shape[:2]; folga = larg*1.6+abs(dobra)*1.3+alt*.18; x0, x1 = max(0, int((x-folga)*k)), min(w, int((x+folga)*k)); y0, y1 = max(0, int((y-alt*1.15)*k)), min(h, int((y+larg*.5)*k))
-    if x1 <= x0 or y1 <= y0: return
-    X, Y = G["x"][y0:y1, x0:x1], G["y"][y0:y1, x0:x1]; v = (y-Y)/alt; u = np.clip(v, 0, 1.3); s = 512/max(1, alt)**.0
-    def N(n, fx, fy, vel): return mc(G[n], [((Y-y)*fy+t*vel+sem*97) % 512, ((X-x)*fx+sem*61) % 512], order=1, mode="wrap")
-    c = dobra*u**1.5 + alt*.055*u*math.sin(t*5.1+sem)+alt*.05*u**1.6*np.sin(t*8.3+sem*2-u*4.2) + larg*(.25+1.15*u)*u**.5*N("n1", .42, .46, 235)
-    p = np.interp(v, [-.12, -.05, 0, .10, .22, .42, .66, .86, 1.02], [0, .38, .62, .92, 1, .80, .46, .20, 0]).astype(np.float32)*larg
-    d = 1-np.abs(X-x-c)/np.maximum(p, 1e-3); d = np.where(p > .01, d, -1)-np.clip(u-.14, 0, 1)*(.26+.95*N("n2", .95, .42, 360))-.16*np.clip(u*3, .15, 1)*N("n2", 1.7, .9, 460)
-    S = lambda a, b, q: (lambda z: z*z*(3-2*z))(np.clip((q-a)/(b-a), 0, 1)); f = S(-.02, .30, d); q = d*(1.12-.62*u)
-    L = f[..., None]*(np.array((1.0, .17, .018))*1.7+S(.16, .55, q)[..., None]*np.array((1.5, .62, .09))*1.6+S(.48, .95, q)[..., None]*np.array((1.9, 1.35, .55))*1.5)
-    az = f*np.clip(1-v/.16, 0, 1)*np.clip(v+.1, 0, .1)*6; L = L*(1-.45*az[..., None])+az[..., None]*np.array((.10, .10, .22)); rgb[y0:y1, x0:x1] += (L*forca).astype(np.float32)
+# ---------- fogo simulado (fogo.py) ----------
+def abre_fogo():
+    d = np.load(f"{P}/fogo.npz"); G["T"], G["FG"] = d["T"], d["F"]; T = G["T"].astype(np.float32)/255; m = int((MURO-FO.X0)/FO.PX); y = int((1230-FO.Y0)/FO.PX)
+    a = np.array([[q[:y, :m].sum(), q[:y, m:].sum(), q[y:, :m].sum()] for q in T]); a[:, 0] /= np.median(a[30:100, 0]); a[:, 1] /= np.median(a[int((8+C.INI)*FPS):int((10+C.INI)*FPS), 1]); a[:, 2] /= np.median(a[30:100, 2])
+    G["LZ"] = gf(np.minimum(a, 1.6), (.8, 0))
+def calor(q):
+    """temperatura simulada ampliada para o tamanho do quadro"""
+    k = G["k"]; h, w = G["base"].shape[:2]; T = cv2.GaussianBlur(G["T"][min(q, len(G["T"])-1)].astype(np.float32)/255*1.15, (0, 0), .7); e = FO.PX*k
+    return np.clip(cv2.warpAffine(T, np.float32([[e, 0, FO.X0*k+e/2], [0, e, FO.Y0*k+e/2]]), (w, h), flags=cv2.INTER_CUBIC), 0, 1.15)
 # ---------- cinza ----------
 rg = np.random.default_rng(12); HX, HL = 330, 92; GR = 1500.
 def cai(y): return T_CINZA+.10+.62*(y-1010)/360                 # de cima pra baixo o corpo se desfaz
@@ -92,22 +89,12 @@ def brasa(cv, t):                                           # brasas vivas no mo
         if br and t > tb:
             u = min(1, (t-tb)/vd); f = max(0, 1-(t-tb)/(2.2+dr*.045))*(.6+.4*math.sin(t*9+a*3))
             if f > 0: cv.drawCircle(x+(xf-x)*u**1.4, y+(yf-y)*u*u, r*.75, skia.Paint(AntiAlias=True, Color=skia.Color(255, int(70+90*f), 20, int(255*f))))
-# ---------- fagulhas ----------
-r2 = random.Random(5); FG = []
-def solta(t, x, y, vx, vy, vd, e): FG.append((t, x, y, vx, vy, vd, e, r2.random()*6.28))
-for _ in range(120): a = r2.uniform(-2.9, -.25); v = r2.uniform(120, 760); solta(T_FOGO+r2.uniform(0, .10), 585, 880, math.cos(a)*v, math.sin(a)*v, r2.uniform(.35, 1.2), r2.uniform(1.4, 3.6))
-t = .0
-while t < 6.2: x, y, *_ = C.cab("a", t); solta(t, x+r2.uniform(-20, 20), y-60, r2.uniform(-30, 30), r2.uniform(-190, -80), r2.uniform(.5, 1.3), r2.uniform(1, 2.2)); solta(t+.1, C.XA+r2.uniform(-40, 40), CHAO-30, r2.uniform(-40, 40), r2.uniform(-170, -50), r2.uniform(.4, 1.0), r2.uniform(1, 2)); t += .19
-t = 4.3
-while t < 13: x, y, *_ = C.cab("b", t); solta(t, x+r2.uniform(-24, 24), y-170, r2.uniform(-40, 40), r2.uniform(-330, -140), r2.uniform(.5, 1.4), r2.uniform(1, 2.6)); t += .085
-for _ in range(50): solta(T_CINZA+r2.uniform(.2, .9), HX+r2.uniform(-80, 90), CHAO-r2.uniform(10, 60), r2.uniform(-60, 60), r2.uniform(-260, -60), r2.uniform(.5, 1.6), r2.uniform(1, 2.4))
+# ---------- fagulhas: levadas pelo vento da simulacao ----------
+r2 = random.Random(5)
 def fagulha(cv, t):
-    for tb, x, y, vx, vy, vd, e, f in FG:
-        u = t-tb
-        if 0 < u < vd:
-            k = 1-u/vd; q = (1-math.exp(-2.2*u))/2.2; X, Y = x+vx*q+14*u*math.sin(u*7+f), y+vy*q-55*u*u; d = math.exp(-2.2*u)*.022
-            if x > MURO and X < MURO+3 or x < MURO and X > MURO-3: continue
-            cv.drawLine(X, Y, X-vx*d, Y-vy*d, skia.Paint(AntiAlias=True, StrokeWidth=e*(.4+.6*k), StrokeCap=skia.Paint.kRound_Cap, Color=skia.Color(255, int(120+110*k), int(35+120*k*k), int(255*min(1, k*2)))))
+    q = int(round((t+C.INI)*FPS-.01)); F = G["FG"]
+    for _, x, y, vx, vy, u, vd, e in F[np.searchsorted(F[:, 0], q):np.searchsorted(F[:, 0], q+1)]:
+        k = 1-u/vd; d = .020; cv.drawLine(float(x), float(y), float(x-vx*d), float(y-vy*d), skia.Paint(AntiAlias=True, StrokeWidth=float(e*(.45+.6*k)), StrokeCap=skia.Paint.kRound_Cap, Color=skia.Color(255, int(120+110*k), int(35+120*k*k), int(255*min(1, k*2)))))
 # ---------- fumaca: fios que saem da fonte, sobem e se enrolam ----------
 def fumaca(t):
     h, w = G["base"].shape[:2]; tot = np.zeros((h//2, w//2), np.float32)
@@ -140,14 +127,16 @@ def transf(al, m):
 def tremula(t, s): return 1+.05*math.sin(t*17+s)+.04*math.sin(t*29.3+s*2)+.03*math.sin(t*43+s*3)
 def ss_(x, a, b): u = np.clip((x-a)/(b-a), 0, 1); return u*u*(3-2*u)
 def quadro(f):
-    carrega(); t = f/FPS; k = G["k"]; h, w = G["base"].shape[:2]; X, Y = G["x"], G["y"]; col = lambda a: np.array(a, np.float32)
-    ax, ay, adx, _ = C.cab("a", t); bx, by, bdx, _ = C.cab("b", t); hA, hB = C.altA(t), C.altB(t); fA, fB = hA/185*tremula(t, 0), hB/455*tremula(t, 2)
-    pes_ = 1-ss(t, 6.2, 7.5); clar = math.exp(-(t-T_FOGO)*5.5) if t >= T_FOGO else 0
+    carrega(); t = f/FPS-C.INI; k = G["k"]; h, w = G["base"].shape[:2]; X, Y = G["x"], G["y"]; col = lambda a: np.array(a, np.float32)
+    ax, ay, adx, _ = C.cab("a", t); bx, by, bdx, _ = C.cab("b", t); fA, fB, fP = (float(v) for v in G["LZ"][min(f, len(G["LZ"])-1)])
+    pes_ = 1-ss(t, 6.0, 7.4); clar = math.exp(-(t-T_FOGO)*5.5) if t >= T_FOGO else 0
     # ---- cenario
     L = G["base"]*1.0
     if fB > 0:
         pos = (640, 840, 1060); q = np.interp(bx, pos, (0, 1, 2)); i = min(1, int(q)); u = q-i; L = L+(G[f"fogo{i+1}"]*(1-u)+G[f"fogo{i+2}"]*u)*1.15*(fB*max(.0, 1-max(0, bx-1080)/420)+clar*.9)
-    L = L+G["velho"]*(.55*fA*(ay < 1100)+.45*pes_*tremula(t, 5))
+    jA = C.juntas("a", t); pxa = (jA["pp"][2][0]+jA["pl"][2][0])/2; V = G["v_lf"]
+    if abs(pxa-C.XA) > 3: V = cv2.warpAffine(V, np.float32([[1, 0, (pxa-C.XA)*k], [0, 1, 0]]), (w, h), borderMode=cv2.BORDER_CONSTANT)*(X < MURO-4)[..., None]
+    L = L+V*G["v_det"]*(.55*fA+.45*fP)
     dirt = X > MURO+4; esq = X < MURO-4
     # ---- bonecos
     vivoA = t < T_CINZA+1.3; ca = camada(t, boneco("a"))[..., 3] if vivoA else np.zeros((h, w), np.float32); cb = camada(t, boneco("b")); ab = cb[..., 3]
@@ -160,26 +149,25 @@ def quadro(f):
     som = transf(ab, (1, -4.2, 4.2*CHAO, 0, -9., 10.*CHAO+0)); som = leve(som, 9*k)*(Y <= CHAO+10)*dirt
     quente = min(1, fB); L = L*(1-.50*(1-.75*quente)*np.clip(som*1.2, 0, 1)[..., None])
     j = C.juntas("b", t); pex = (j["pp"][2][0]+j["pl"][2][0])/2; la = 74+abs(j["pp"][2][0]-j["pl"][2][0])*.6; cont = np.exp(-((X-pex)/la)**2-((Y-CHAO)/11)**2)*dirt; L = L*(1-.62*cont[..., None])
-    if t < T_CINZA+.9: L = L*(1-.6*(np.exp(-((X-C.XA)/70)**2-((Y-CHAO)/11)**2)*esq*(1-ss(t, 7.9, 8.6)))[..., None])
+    if t < T_CINZA+.9: L = L*(1-.6*(np.exp(-((X-pxa)/70)**2-((Y-CHAO)/11)**2)*esq*(1-ss(t, 7.9, 8.6)))[..., None])
     else: pass
     corB = col((.95, .98, 1.06))*(1-.55*quente)+col((1.18, .92, .70))*.55*quente
     L = L*(1-.55*ref[..., None])+ref[..., None]*corB*.55
     if fB > 0: rx = bx+6*math.sin(t*9); L = L+((np.exp(-((X-rx)/(62+(1920-Y)*.12))**2)*ss_(Y, 1500, 1960)*.95+np.exp(-((X-rx)/210)**2)*ss_(Y, 1400, 1900)*.16)*dirt*fB)[..., None]*col((1.25, .62, .20))
     # brilho do ar em volta das chamas
-    fogo = np.zeros_like(L); yb = by+24; yA = ay+24
-    if hA > 0: chama(fogo, ax, yA, hA+34*min(1, hA/50), 36*min(1, .35+hA/150), t, 1.3, adx*1.25*hA/185+C.puxaA(t)*hA/150)
-    if hB > 0: chama(fogo, bx, yb, hB, 47*min(1.15, .5+hB/600), t, 4.1, bdx*2.3*hB/455, 1.0+.8*clar)
-    if pes_ > 0:
-        ja = C.juntas("a", t)
-        for i, (p, s) in enumerate((("pp", 0), ("pl", 1))):
-            (cx, cy), (tx_, ty_) = ja[p][2], ja[p][3]
-            for m, u in enumerate((-.25, .35, .95)): chama(fogo, cx+(tx_-cx)*u, cy+13, (66-13*m+10*math.sin(t*6+m*2+i))*pes_**.7*(1-.25*i), 17, t, 7+m*1.7+i*3.1, 0, .75*pes_)
-    fogo[~esq & ~dirt] *= .3
-    if t < T_FOGO+.5: fogo *= 1
+    fu_, an = C.furo(t), C.anel(t); yc = min(ay, by)-76; Tq = calor(f)
+    if fu_ > .01:                                          # a labareda derrete um rasgo na parede de luz
+        dist = np.abs(Y-yc)/(96*fu_+1)+.10*mc(G["n1"], [(Y*2) % 512, (X*2+t*60) % 512], order=1, mode="wrap"); lin = np.abs(X-MURO) < 9; m = np.clip((1-dist)*5, 0, 1)*lin*ss(fu_, .03, .25); e = int(16*k); L = L*(1-m[..., None])+np.roll(L, -e, 1)*m[..., None]*.8
+        bo = np.exp(-((dist-1)/.10)**2)*np.exp(-((X-MURO)/11)**2)*min(1, fu_*1.5)*ss(fu_, .03, .3); L = L+bo[..., None]*col((5, 1.5, .25)); L = L+(np.exp(-((dist-1)/.30)**2)*np.exp(-((X-MURO)/34)**2)*fu_)[..., None]*col((.9, .28, .05))
+    # calor distorce o ar acima das chamas
+    q4 = cv2.resize(Tq, (w//4, h//4), interpolation=cv2.INTER_AREA); hz = np.roll(cv2.GaussianBlur(q4, (0, 0), sigmaX=9*k, sigmaY=22*k), -int(22*k), 0); hz = np.clip(cv2.resize(hz, (w, h))*3.0, 0, 1)
+    if hz.max() > .02:
+        nx = mc(G["n1"], [(Y*1.5+t*330) % 512, (X*1.3) % 512], order=1, mode="wrap"); mx, my = np.meshgrid(np.arange(w, dtype=np.float32), np.arange(h, dtype=np.float32)); L = cv2.remap(L.astype(np.float32), mx+nx*hz*6.5*k, my+nx*hz*3*k, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    fogo = FO.cor(Tq)
     halo = (leve3(fogo, 26*k)*.30+leve3(fogo, 90*k, 8)*.55)*(1+.0)
     halo[:, :int(MURO*k)] *= .55 if fB > 0 else 1
     L = L.astype(np.float32)+halo
-    if clar > .01: d2 = np.hypot(X-600, Y-900); L += (np.exp(-(d2/230)**2)*2.6*clar*np.where(X < MURO, .35, 1))[..., None]*col((1, .62, .28))
+    if clar > .01: d2 = np.hypot(X-600, Y-900); L += (np.exp(-(d2/230)**2)*1.5*clar*np.where(X < MURO, .35, 1))[..., None]*col((1, .62, .28))
     fu = fumaca(t) if t > T_APAGA-.1 else None
     if fu is not None: L = L*(1-.35*np.clip(fu, 0, 1)[..., None])+fu[..., None]*(col((.30, .35, .43))+col((.10, .05, .02))*quente)*.75
     fagu = camada(t, fagulha, 3); L += leve(fagu[..., 3], 16*k)[..., None]*col((1, .42, .10))*1.3
@@ -191,7 +179,7 @@ def quadro(f):
     n = mc(G["n3"], [((Y-ay)*1.9) % 512, ((X-ax)*1.9) % 512], order=1, mode="wrap") if vivoA else 0
     antes = L; Lc = L
     # chama atras do corpo
-    Lc = Lc*(1-.75*np.clip(fogo.max(-1), 0, 1)[..., None])+fogo*1.0
+    Lc = Lc*(1-.75*np.clip(np.clip(Tq*2.2, 0, 1), 0, 1)[..., None])+fogo*1.0
     if vivoA:
         fr = 1338+70*ss(t, .5, 6.6)+6*n; cru = np.clip((Y-fr)/9+.5, 0, 1)*(t < 9)              # so os pes ainda sao brancos
         bd = lambda sx, sy, s: np.clip(ca-shift(gf(ca, s*k), (sy*k, sx*k), order=1), 0, 1)*ca; frio = bd(-5, 1, 2.2); topo = bd(1, 6, 2.2); d = np.hypot(X-ax, Y-ay)
@@ -213,14 +201,18 @@ def quadro(f):
     ab = ab*(X > MURO-2); e = 6*k; sm = np.clip(ab-shift(gf(ab, 2*k), (.3*e, -e), order=1), 0, 1)*ab
     d = np.hypot(X-bx, Y-by+60); pt = np.exp(-(d/330)**2)*min(1, fB); luz = col((.97, .985, 1))[None, None]*(1-pt[..., None])+col((1.03, .985, .925))*pt[..., None]
     cor = cb[..., :3]*luz*(1-.17*sm[..., None]*col((1, .95, .9))); inc = np.clip(1-(Y-by)/2600, .9, 1); o = 1-(1-o)*(1-(leve(ab, 22*k)*.13)[..., None]*luz); o = o*(1-ab[..., None])+np.clip(cor*inc[..., None], 0, 1)
+    if an > 0 and t < 6.4:
+        a_ = np.abs(np.angle(np.exp(1j*(np.arctan2(Y-by, X-bx)-(math.pi+.35))))); fr_ = an*math.pi*1.1; q = np.clip((fr_-a_)*5, 0, 1)*(np.hypot(X-bx, Y-by) < C.CAB_R*E+6)*ab*(1-ss(t, T_FOGO+.1, 6.2)); bor = np.exp(-((a_-fr_)/.16)**2)*(np.hypot(X-bx, Y-by) < C.CAB_R*E+6)*ab*(an < 1)
+        nb = .75+.35*mc(G["n2"], [(Y-by)*2.2 % 512, (X-bx)*2.2 % 512], order=1, mode="wrap"); q = np.clip(q*nb, 0, 1)[..., None]; o = o*(1-q)+q*(col((1, .52, .16))*(1-ss(t, T_FOGO, 5.4))+col((1, .80, .55))*ss(t, T_FOGO, 5.4)); o = np.clip(o+bor[..., None]*col((1, .85, .5)), 0, 1.2); hl = leve((q[..., 0]+bor)*.9, 14*k)[..., None]*col((1, .42, .10))*.55; o = 1-(1-np.clip(o, 0, 1))*(1-hl)
     # a chama tambem passa na frente do anel, porque nasce dentro da cabeca
-    fz = agx(fogo.astype(np.float32), .55); anel = np.exp(-((np.hypot(X-bx, Y-by)-(C.CAB_R-C.ANEL/2)*E)/(C.ANEL*E*.62))**4); mk = np.clip(fogo.max(-1), 0, 1)[..., None]*(1-.88*anel)[..., None]*(.62*(np.hypot(X-bx, Y-by) < 120)+.4*(np.hypot(X-ax, Y-ay) < 100))[..., None]; o = o*(1-mk*.6)+fz*mk*.6+fz*mk*.25*(1-o)
+    pegando = math.sin(math.pi*an) if 0 < an < 1 else 0
+    fz = agx(fogo.astype(np.float32), .55); anel = np.exp(-((np.hypot(X-bx, Y-by)-(C.CAB_R-C.ANEL/2)*E)/(C.ANEL*E*.62))**4); mk = np.clip(Tq*2, 0, 1)[..., None]*(1-.88*anel*(1-.8*pegando))[..., None]*(.62*(np.hypot(X-bx, Y-by) < 120)+.4*(np.hypot(X-ax, Y-ay) < 100))[..., None]; pp = C.puxa(t); mk = np.maximum(mk, (np.clip(Tq*1.6-.25, 0, 1)*1.5*pp*np.exp(-np.maximum(0, np.abs(X-MURO)-70)**2/60**2))[..., None]); o = o*(1-mk*.6)+fz*mk*.6+fz*mk*.25*(1-o)
     lz = leve3(o, 14*k); po = camada(t, poeira, 1)[..., 3:]; o = o+po*np.clip(lz*1.7-.12, 0, .8)*(1-np.clip(ab+ca, 0, 1)[..., None])*(1-o); o = 1-(1-o)*(1-np.clip(fagu[..., :3]*1.5, 0, 1)); o = np.clip(o, 0, 1)
     # ---- camera e letras
-    z = 1.0+.045*ss(t, 0, 3.9)+.055*clar-.030*ss(t, 4.6, 6.2)+.022*ss(t, 6.8, 9)-.037*ss(t, 9.6, 11.5); cx, cy = 540, 1040; tr = 9*clar*math.sin((t-T_FOGO)*62) if clar else 0
+    z = 1.0+.045*ss(t, 0, 4.3)+.055*clar-.030*ss(t, 5.0, 6.6)+.022*ss(t, 6.8, 9)-.037*ss(t, 9.6, 11.5); cx, cy = 540, 1040; tr = 9*clar*math.sin((t-T_FOGO)*62) if clar else 0
     o = np.clip(o+(np.random.default_rng(f).normal(0, 1, o.shape[:2])*.010)[..., None], 0, 1); rgba = np.dstack([(o*255+.5).astype(np.uint8), np.full((h, w), 255, np.uint8)]); im = skia.Image.fromarray(np.ascontiguousarray(rgba), colorType=B8)
     sf = skia.Surface(W, H); cv = sf.getCanvas(); cv.save(); cv.translate(cx, cy+tr); cv.scale(z, z); cv.translate(-cx, -cy); cv.drawImageRect(im, skia.Rect.MakeWH(W, H), skia.SamplingOptions(skia.CubicResampler.CatmullRom())); cv.restore()
-    letras(cv, t, fB, clar); return sf.makeImageSnapshot().toarray(colorType=B8)[:, :, :3]
+    letras(cv, t, min(1, C.altB(t)), clar); return sf.makeImageSnapshot().toarray(colorType=B8)[:, :, :3]
 _f = {}
 def tx(cv, s, arq, z, x, y, a, cor, tr=0., grad=False, brilho=None):
     if a <= 0: return
@@ -241,7 +233,7 @@ def by_(f): return np.ascontiguousarray(quadro(f)).tobytes()
 if __name__ == "__main__":
     if OUT.endswith(".png"):
         from PIL import Image
-        fs = [round(float(x)*FPS) for x in sys.argv[3].split(",")]; lg = int(sys.argv[4]) if len(sys.argv) > 4 else 400; al = lg*16//9
+        fs = [round((float(x)+C.INI)*FPS) for x in sys.argv[3].split(",")]; lg = int(sys.argv[4]) if len(sys.argv) > 4 else 400; al = lg*16//9
         with Pool(4) as p: q = p.map(quadro, fs, 1)
         n = min(6, len(fs)); o = Image.new("RGB", (n*(lg+4), -(-len(fs)//n)*(al+4)))
         for i, a in enumerate(q): o.paste(Image.fromarray(a).resize((lg, al), Image.LANCZOS), (i%n*(lg+4), i//n*(al+4)))

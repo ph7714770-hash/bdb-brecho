@@ -5,4 +5,4 @@
 - Outros sons: ver `../duas-dores/assets/CREDITOS.md`.
 - Fontes: Coolvetica (Typodermic Desktop EULA) e Creato Display (SIL OFL), fora do git. Sem elas o código usa League Gothic (OFL).
 
-Refazer: `python mundo.py g 100 64` (fogo1-3 podem ser em 50%), `python filme.py g mudo.mp4`, `python sons.py fx.wav` e juntar com ffmpeg. Tempos e poses em `cena.py`.
+Refazer: `python mundo.py g 100 64` (fogo1-3 podem ser em 50%), `python fogo.py g/fogo.npz` (simulacao do fogo), `python filme.py g mudo.mp4`, `python sons.py fx.wav` e juntar com ffmpeg. Tempos e poses em `cena.py`.
