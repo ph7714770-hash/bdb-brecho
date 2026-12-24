@@ -110,7 +110,9 @@ img{display:block;width:100%;height:auto}svg{display:block;width:100%;fill:curre
 .lm a{display:block}.lc img{width:var(--T);height:calc(var(--T)*.9);object-fit:contain}.lb img{width:calc(var(--T)*.9);height:calc(var(--T)*1.22);object-fit:contain}
 .st{position:absolute;z-index:2;width:48px;height:48px;border:2px solid var(--k);background:var(--b);font:700 26px/1 Arial,sans-serif;display:grid;place-items:center;padding-bottom:4px}.st.an{left:var(--l)}.st.pr{right:var(--r)}.st:active{background:var(--k);color:var(--b)}
 .lt{background:var(--b);border-top:1px solid var(--k);padding:22px var(--r) 28px var(--l)}.lt h2{font-size:clamp(30px,8.6vw,64px);margin-bottom:14px}
-.ln{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--k);line-height:1.3}.ln b{font-weight:400;white-space:nowrap}.ln small{font-size:15px;color:#4a4a47}.ln.tt b{font-size:clamp(20px,6vw,34px);font-weight:900}.lt .bt{width:100%;margin-top:18px}
+.ln{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--k);line-height:1.3}.ln b{font-weight:400;white-space:nowrap;flex:none}.ln small{font-size:15px;color:#4a4a47}.ln.tt b{font-size:clamp(20px,6vw,34px);font-weight:900}.lt .bt{width:100%;margin-top:18px}
+.ln s{font:400 17px 'Special Elite','Courier New',monospace;color:#4a4a47;letter-spacing:0;margin-right:6px;white-space:nowrap}.ln.tt{flex-wrap:wrap}.ln.tt b{margin-left:auto}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.lt h2{text-wrap:balance}
 .pv{color:#bdbdb8;font-size:14px;padding-bottom:18px}.v .pv{padding-bottom:6px}
 .cc{padding-block:36px 50px}.cc h2{font-size:clamp(30px,8.6vw,76px);margin-bottom:18px}
 .cc ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--k)}.cc li{display:grid;grid-template-columns:2.6em minmax(0,1fr);align-items:center;padding:14px 0;border-bottom:1px solid var(--k)}.cc li b{font:900 26px/1 Unbounded,sans-serif}
@@ -182,6 +184,20 @@ footer .g2{display:grid;grid-template-columns:1fr 1fr;gap:6vw}footer ul{margin-t
 html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important}
 .top nav button:first-child{flex:none}.top nav button{line-height:1.15}
 .top .lg{flex:0 1 86px;min-width:52px}.fita{text-wrap:balance}@media(min-width:860px){.top .lg{flex:none}}
+
+/* frente: porta de aço */
+.let.pt{width:auto;margin:0;padding:0;position:relative;overflow:hidden}.let h1{font-size:15px;line-height:1.2;text-align:center;padding:0;letter-spacing:-.01em;text-wrap:balance}
+.pt,.pf{background:repeating-linear-gradient(180deg,#3a3a3a 0 1px,#232323 2px 5px,#151515 9px 13px,#000 14px 16px)}
+.pi{padding:24px 0 34px;color:#F4F4F2;text-align:center}.pi svg{width:min(74vw,460px);display:block;margin:0 auto 12px;fill:#F4F4F2}
+.pt::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,transparent 0 13px,rgba(0,0,0,.62) 14px 16px),linear-gradient(90deg,rgba(0,0,0,.5),transparent 16% 84%,rgba(0,0,0,.5))}
+.ba{position:absolute;z-index:1;left:0;right:0;bottom:0;height:15px;background:linear-gradient(#8d8d8a,#d6d6d2 22%,#7d7d7a 60%,#3a3a38);border-top:2px solid #000}.ba::after{content:'';position:absolute;left:50%;bottom:-1px;width:74px;height:9px;margin-left:-37px;background:#000}
+.pt.ab0 .ba{visibility:hidden}.pt+.rk{border-top-color:#000}
+.pf{position:absolute;z-index:999;left:0;right:0;top:-7px;bottom:0;pointer-events:none}.pf .ba{height:20px}.rk:has(.pf){overflow:clip;overflow-clip-margin:0}
+@media(min-width:860px){.pi svg{width:min(32vw,46svh)}}
+/* frase acima das roupas e fundos do outfit */
+.lkh{background:var(--b);border-bottom:2px solid var(--k);padding:26px var(--r) 22px var(--l);font-size:clamp(30px,8.6vw,64px);text-wrap:balance}.hi+.lkh{border-top:0}
+.lk,.sb .lm{background:var(--b)}.sb .lt{border-top-width:2px}
+@media(min-width:860px){.sb .lt{align-content:center}}
 
 </style>
 </head>
@@ -339,14 +355,19 @@ const Q=[
       ['como sei se a peça serve?', 'na página de cada peça tem o tamanho, a modelagem e, nas peças já medidas, o comprimento e o busto. na dúvida, pergunte pelo whatsapp.'],
       ['as roupas são novas?', 'são originais e seminovas: roupa de verdade, que já foi usada e continua boa. a gente confere cada peça antes de ela ir pra loja.'],
       ['e se a peça que eu quero já foi vendida?', 'cada peça existe uma vez só. quando uma peça é vendida, ela passa a aparecer como indisponível. pra saber quando chega peça nova, é só pedir pra entrar na lista de avisos.']];
-/* monta o look: parte de cima + parte de baixo */
+const DESC=5;/* desconto de quem leva os dois, em reais */
+/* monte o seu outfit: parte de cima + parte de baixo */
 const LK={c:0,b:0},lados=()=>[P.filter(p=>viva(p)&&!baixo(p)&&p.cut),P.filter(p=>viva(p)&&baixo(p)&&p.cut)];
-const looks=()=>{const [a,b]=lados();return `<section class="sb" id="sobre"><p class="hi i">roupa que já viveu uma história, escolhida pra você viver a sua.</p>${a.length&&b.length?`<div class="lk" id="lk">${look()}</div>`:''}</section>`};
+const din=v=>v.toFixed(2).replace('.',',');
+const looks=()=>{const [a,b]=lados();return `<section class="sb" id="sobre"><p class="hi i">roupa que já viveu uma história, escolhida pra você viver a sua.</p>${a.length&&b.length?`<h2 class="u lkh">monte o seu outfit</h2><div class="lk" id="lk">${look()}</div>`:''}</section>`};
 const look=()=>{const [a,b]=lados(),c=a[LK.c%a.length],d=b[LK.b%b.length],s='(min-width:860px) 380px, 66vw',st=(k,n,l)=>l>1?`<button class="st ${n<0?'an':'pr'}" data-lk="${k}" data-d="${n}" aria-label="${k=='c'?'outra parte de cima':'outra calça'}">${n<0?'‹':'›'}</button>`:'';
 return `<div class="lm"><div class="lc" data-k="c">${st('c',-1,a.length)}<a href="${href(c)}" data-p="${c.id}" aria-label="ver a peça ${esc(c.nome)}">${rc(c.cut,'',s,' loading="lazy"')}</a>${st('c',1,a.length)}</div><div class="lb" data-k="b">${st('b',-1,b.length)}<a href="${href(d)}" data-p="${d.id}" aria-label="ver a peça ${esc(d.nome)}">${rc(d.cut,'',s,' loading="lazy"')}</a>${st('b',1,b.length)}</div></div>
-<div class="lt" aria-live="polite"><h2 class="u">monta o look</h2><div class="ln"><span>${esc(c.nome)}<br><small>tamanho ${c.tam}</small></span><b>R$ ${rs(c)}</b></div><div class="ln"><span>${esc(d.nome)}<br><small>tamanho ${d.tam}</small></span><b>R$ ${rs(d)}</b></div><div class="ln tt"><span>os dois</span><b class="u">R$ ${(c.preco+d.preco).toFixed(2).replace('.',',')}</b></div><a class="bt" data-look="${c.id}+${d.id}" target="_blank" rel="noopener" href="${wa(`Oi! Quero comprar este look do BDB Brechó:\n\n${c.nome}, tamanho ${c.tam}: R$ ${rs(c)}\n${d.nome}, tamanho ${d.tam}: R$ ${rs(d)}\n\ntotal: R$ ${(c.preco+d.preco).toFixed(2).replace('.',',')}\n\nAs duas ainda estão disponíveis?`)}">quero os dois</a></div>`};
+<div class="lt" aria-live="polite"><div class="ln"><span>${esc(c.nome)}<br><small>tamanho ${c.tam}</small></span><b>R$ ${rs(c)}</b></div><div class="ln"><span>${esc(d.nome)}<br><small>tamanho ${d.tam}</small></span><b>R$ ${rs(d)}</b></div><div class="ln"><span>desconto do outfit</span><b>- R$ ${din(DESC)}</b></div><div class="ln tt"><span>os dois</span><b class="u"><s>R$ ${din(c.preco+d.preco)}</s> R$ ${din(c.preco+d.preco-DESC)}</b></div><a class="bt" data-look="${c.id}+${d.id}" target="_blank" rel="noopener" href="${wa(`Oi! Quero comprar este outfit do BDB Brechó:\n\n${c.nome}, tamanho ${c.tam}: R$ ${rs(c)}\n${d.nome}, tamanho ${d.tam}: R$ ${rs(d)}\ndesconto do outfit: - R$ ${din(DESC)}\n\ntotal: R$ ${din(c.preco+d.preco-DESC)}\n\nAs duas ainda estão disponíveis?`)}">quero os dois</a></div>`};
 const trocaLook=(k,n)=>{const [a,b]=lados(),l=k=='c'?a:b,q=$('#lk');LK[k]=(LK[k]+n+l.length)%l.length;q.innerHTML=look();const im=$(`[data-k=${k}] img`,q);if(!calmo)im.animate([{transform:`translateX(${n*46}%) rotate(${n*7}deg)`,opacity:0},{transform:'none',opacity:1}],{duration:420,easing:'cubic-bezier(.2,.9,.2,1)'});$(`[data-lk=${k}][data-d="${n}"]`,q).focus({preventScroll:true})};
-const casa=()=>{return `<section class="ab"><div class="let"><svg viewBox="0 0 640 329" role="img" aria-label="BDB Brechó"><use href="#lg"/></svg></div><h1 class="i">pensando em quem quer fugir do padrão.</h1>${arara()}</section>
+const LG='<svg viewBox="0 0 640 329" role="img" aria-label="BDB Brechó"><use href="#lg"/></svg>',FRASE='pensando em quem quer fugir do padrão.';
+const frente=()=>`<div class="let pt"><div class="pi">${LG}<h1>${FRASE}</h1></div><i class="ba"></i></div>`;
+const sobePorta=()=>{const k=$('.rk'),p=$('.pt');if(!k||!p||calmo||!k.animate)return;const f=document.createElement('div');f.className='pf';f.innerHTML='<i class="ba"></i>';k.append(f);p.classList.add('ab0');const o={duration:1250,delay:250,easing:'cubic-bezier(.6,.02,.2,1)',fill:'both'};f.animate([{transform:'none'},{transform:'translateY(-101%)'}],o).onfinish=()=>{f.remove();p.classList.remove('ab0')}};
+const casa=()=>{return `<section class="ab">${frente()}${arara()}</section>
 <section class="loja i" id="pecas"><span id="novidades"></span><span id="categorias"></span><h2 class="u">peças</h2><div id="gr">${cat()}</div><a class="mais" href="${IG}" target="_blank" rel="noopener">ver mais peças no instagram</a>${filtro()}</section>
 ${looks()}
 <section class="cc i" id="comprar"><span id="duvidas"></span><h2 class="u">como comprar</h2><ol><li><b>1</b>escolha a peça.</li><li><b>2</b>toque em comprar. o whatsapp abre com tudo escrito.</li><li><b>3</b>combine pagamento e entrega com a gente.</li></ol><div><h3>perguntas frequentes</h3>${Q.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('')}</div></section>`};
@@ -398,7 +419,7 @@ const conta=(tipo,peca)=>{try{if(!(/\.pages\.dev$/.test(location.hostname)||wind
 document.addEventListener('click',e=>{const a=e.target.closest('a[href*="wa.me"]');if(!a)return;if(a.dataset.look)a.dataset.look.split('+').forEach(i=>conta('comprar',i));else if(a.closest('.bar,.pc-so')||a.classList.contains('pc-so'))conta('comprar',cur()&&cur().id);else if(!a.closest('.shm'))conta('whatsapp')},true);
 /* telas */
 let ant=0,de=null;const cur=()=>{if(OPEN)return P.find(p=>p.id==OPEN);const m=/^#peca=(.+)$/.exec(location.hash);try{return m&&P.find(p=>p.id==decodeURIComponent(m[1]))}catch(e){}};
-const mostra=()=>{const p=cur();conta('visita');if(p)conta('peca',p.id);document.body.classList.toggle('v',!!p);if(!OPEN)document.title=p?p.nome+' | BDB Brechó':TIT;A.innerHTML=p?ficha(p):casa();letreiro();pendura();if(p){scrollTo({top:0,behavior:'instant'});const tr=$('.tr');tr.addEventListener('scroll',()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);$$('.ts button').forEach((b,j)=>b.setAttribute('aria-current',j==i))},{passive:true});tr.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();tr.scrollBy({left:d*tr.clientWidth,behavior:calmo?'instant':'smooth'})}})}else scrollTo({top:ant,behavior:'instant'})};
+const mostra=()=>{const p=cur();conta('visita');if(p)conta('peca',p.id);document.body.classList.toggle('v',!!p);if(!OPEN)document.title=p?p.nome+' | BDB Brechó':TIT;A.innerHTML=p?ficha(p):casa();letreiro();pendura();if(!p&&!sobePorta.f){sobePorta.f=1;sobePorta()}if(p){scrollTo({top:0,behavior:'instant'});const tr=$('.tr');tr.addEventListener('scroll',()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);$$('.ts button').forEach((b,j)=>b.setAttribute('aria-current',j==i))},{passive:true});tr.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();tr.scrollBy({left:d*tr.clientWidth,behavior:calmo?'instant':'smooth'})}})}else scrollTo({top:ant,behavior:'instant'})};
 const vira=(fn,img)=>{if(calmo||!document.startViewTransition){fn();return}if(img)img.style.viewTransitionName='peca';let al;const t=document.startViewTransition(()=>{if(img)img.style.viewTransitionName='';fn();al=img&&$('.tr img');if(al)al.style.viewTransitionName='peca'});const f=()=>{if(al)al.style.viewTransitionName=''};t.ready.catch(()=>{});t.finished.then(f,f)};
 addEventListener('hashchange',()=>{const d=de;de=null;vira(mostra,d)});
 const pinta=()=>{const y=scrollY;$('#gr').innerHTML=cat();scrollTo({top:y,behavior:'instant'});$$('[data-f]').forEach(b=>b.setAttribute('aria-pressed',F[b.dataset.f]==b.dataset.v));$('#vr').textContent='ver '+qt()};
