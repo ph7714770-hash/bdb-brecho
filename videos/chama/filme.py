@@ -15,6 +15,12 @@ def ruido(n, seed, oit=4):                                 # textura fractal que
     r = np.random.default_rng(seed); o = 0
     for k in range(oit): a = gf(r.normal(0, 1, (n, n)), n/10/2**k, mode="wrap"); o = o+a/a.std()*.55**k
     return (o/o.std()*.5).astype(np.float32)
+def tira_lampada(a, k):
+    """a lampada que faz a luz da chama aparece como um ponto claro na parede: apaga e emenda com o que esta em volta"""
+    h, w = a.shape[:2]; x0, y0 = int((MURO+40)*k), int(700*k); m = a[y0:int(1150*k), x0:].sum(-1); d = m-np.median(m, 1, keepdims=True); y, cx = np.unravel_index(d.argmax(), d.shape)
+    if d.max() < .5*np.median(m): return
+    y += y0; cx += x0; yy, xx = np.mgrid[0:h, 0:w]; r = np.hypot(yy-y, xx-cx)/k; dentro = xx > (MURO+8)*k; fora = ((r > 165) & (r < 330) & (xx > (MURO+14)*k) & (yy < 1240*k)).astype(np.float32); bl = lambda q: cv2.GaussianBlur(q, (0, 0), 75*k); p = np.maximum(bl(fora), 1e-6)
+    s = np.clip((170-r)/50, 0, 1); s = (s*s*(3-2*s)*dentro)[..., None]; q = np.stack([bl((a[..., c]*fora).astype(np.float32))/p for c in range(3)], -1); a[:] = np.minimum(a, a*(1-s)+q*s); return y/k, cx/k
 def carrega():
     if G: return
     for n in ("base", "fogo1", "fogo2", "fogo3", "velho"): G[n] = np.load(f"{P}/{n}.npy").astype(np.float32)
@@ -22,6 +28,7 @@ def carrega():
     for n in ("fogo1", "fogo2", "fogo3"):                 # luz difusa: pode vir em meia resolucao
         if G[n].shape[0] != h: G[n] = np.stack([zm(G[n][..., c], (h/G[n].shape[0], w/G[n].shape[1]), order=1) for c in range(3)], -1); c = int(MURO*h/H); G[n][:, c+3:c+8] = G[n][:, c+8:c+9]
         G[n][:, :int(536*h/H)] *= .25
+        tira_lampada(G[n], h/H)
     G["base"][:, :int(536*h/H)] *= 1+.45*np.clip((np.arange(h)/h*H-1230)/60, 0, 1)[:, None, None]
     h, w = G["base"].shape[:2]; G["k"] = h/H; G["y"], G["x"] = np.mgrid[0:h, 0:w].astype(np.float32)/G["k"]
     G["n1"], G["n2"], G["n3"] = ruido(512, 1), ruido(512, 2, 5), ruido(512, 3, 6)
