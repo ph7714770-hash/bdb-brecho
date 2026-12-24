@@ -74,5 +74,5 @@ for i in range(NP):
     if t < DUR-INI-.1: pisa(t, x, .85*max(0, 1-max(0, x-1000)/700))
 n = int(1.5*SR); e = np.arange(n)/SR; ir = rng.standard_normal((n, 2))*np.exp(-e*4.6)[:, None]; ir[:int(.012*SR)] = 0; ir = filt(ir, [200, 4800], "band"); ir /= np.sqrt((ir**2).sum(0))
 mix = seco+np.stack([fftconvolve(sala[:, c], ir[:, c])[:N] for c in (0, 1)], 1)*.9; mix = filt(mix, 28, "high"); k = int(.5*SR); mix[-k:] *= np.linspace(1, 0, k)[:, None]
-mix /= abs(mix).max(); G = float(os.environ.get("GANHO", 3.4)); mix = np.tanh(mix*G)/np.tanh(G)*.74; wavfile.write(sys.argv[1], SR, (mix*32767).astype(np.int16))
+mix /= abs(mix).max(); G = float(os.environ.get("GANHO", 4.0)); mix = np.tanh(mix*G)/np.tanh(G)*.62; wavfile.write(sys.argv[1], SR, (mix*32767).astype(np.int16))
 r = [np.sqrt((mix[int(t*SR):int((t+.5)*SR)]**2).mean()) for t in np.arange(0, DUR, .5)]; print("dB a cada .5s", [round(20*math.log10(v+1e-6)) for v in r])
