@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>painel | BDB Brechó</title><meta name="robots" content="noindex,nofollow"><link rel="icon" type="image/png" href="../img/favicon.png">
+<style>
+@font-face{font-family:'Unbounded';font-weight:700;font-display:swap;src:url(../fonts/unbounded-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Unbounded';font-weight:900;font-display:swap;src:url(../fonts/unbounded-latin-900-normal.woff2) format('woff2')}
+@font-face{font-family:'Special Elite';font-display:swap;src:url(../fonts/special-elite-latin-400-normal.woff2) format('woff2')}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}body{margin:0;background:#F4F4F2;color:#000;font:17px/1.4 'Special Elite','Courier New',monospace}
+header,main{max-width:900px;margin:0 auto;padding:0 20px}header{display:flex;justify-content:space-between;align-items:center;min-height:74px}header img{height:46px;width:auto;display:block}
+h1,h2,b.g{font-family:Unbounded,'Arial Black',sans-serif;font-weight:900;letter-spacing:-.04em;line-height:1;margin:0}h1{font-size:clamp(32px,9vw,54px);padding:22px 0}h2{font-size:22px;padding:38px 0 12px}
+button,input{font:inherit;color:inherit;border:2px solid #000;border-radius:0;background:none;min-height:52px;padding:0 16px}button{cursor:pointer}button.p,button[aria-pressed=true]{background:#000;color:#F4F4F2}:focus-visible{outline:3px solid #000;outline-offset:3px}
+form{display:grid;gap:14px;max-width:420px}form input{width:100%;font-size:18px}.link{border:0;text-decoration:underline;text-underline-offset:5px;padding:0}
+.per{display:flex;gap:8px;flex-wrap:wrap}.n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:2px solid #000;margin-top:20px}.n div{padding:14px 12px 14px 0}.n div+div{border-left:1px solid #000;padding-left:12px}.n b{display:block;font-size:clamp(32px,11vw,60px)}.n span{font-size:15px;line-height:1.2;display:block;margin-top:6px}
+.l{padding:12px 0;border-bottom:1px solid #000}.l:first-child{border-top:1px solid #000}.l>div:first-child{display:flex;justify-content:space-between;gap:14px}.l small{color:#4a4a47;font-size:15px}.bar{height:8px;background:#dcdcd6;margin-top:8px}.bar i{display:block;height:100%;background:#000}
+.gr{display:flex;align-items:flex-end;gap:4px;height:150px;border-bottom:2px solid #000}.gr div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:13px}.gr i{width:100%;background:#000;display:block}.ex{display:flex;justify-content:space-between;color:#4a4a47;font-size:14px;padding-top:6px}
+.nota{color:#4a4a47;font-size:15px;padding:34px 0 50px;max-width:58ch}.al{border:2px solid #000;padding:16px;max-width:520px}
+@media(min-width:700px){.d2{display:grid;grid-template-columns:1fr 1fr;gap:0 40px}}
+</style></head><body>
+<header><a href="../"><img src="../img/logo-escuro-320.png" alt="BDB Brechó, ir para a loja"></a><button class="link" id="sair" hidden>sair</button></header>
+<main><h1>painel</h1><p class="al" id="av" hidden></p>
+<form id="f" hidden><label for="s">senha</label><input id="s" type="password" autocomplete="current-password" required><button class="p">entrar</button></form>
+<div id="d" hidden><div class="per" role="group" aria-label="período"><button data-n="1">hoje</button><button data-n="7">7 dias</button><button data-n="30">30 dias</button></div><div id="c"></div></div></main>
+<script>{
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const NOME=s=>s.replace(/-/g,' ').replace('calca','calça').replace('balao','balão').replace('thesaint','chesaint');let n=7;
+const aviso=t=>{$('av').hidden=!t;$('av').textContent=t||''},tela=q=>{$('f').hidden=q!='f';$('d').hidden=$('sair').hidden=q!='d'};
+const falta=x=>{tela('');aviso(x=='banco'?'o painel está pronto, mas falta ligar o banco de dados no cloudflare.':'falta criar a senha do painel no cloudflare (mínimo de 8 letras).')};
+const linha=(a,b,sub,p)=>{const l=el('div',null,'l'),c=el('div');c.append(el('span',a),el('span',b));l.append(c);if(sub)l.append(el('small',sub));if(p!=null){const r=el('div',null,'bar'),i=el('i');i.style.width=p+'%';r.append(i);l.append(r)}return l};
+const bloco=(t,ls,vazio)=>{const s=el('section');s.append(el('h2',t));const w=el('div');ls.length?w.append(...ls):w.append(el('p',vazio||'nada por enquanto.'));s.append(w);return s};
+const pl=(q,a,b)=>q+' '+(q==1?a:b);
+async function abre(){aviso('');let r,x;try{r=await fetch('/api/painel?dias='+n);x=await r.json()}catch(e){tela('');aviso('o painel só funciona no site do cloudflare. se já está nele, confere a internet e tenta de novo.');return}
+ if(x.falta)return falta(x.falta);if(r.status==401)return tela('f');if(!r.ok)return aviso('algo deu errado. tenta de novo daqui a pouco.');
+ try{localStorage.setItem('bdb_dono',1)}catch(e){}tela('d');document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n==n));
+ const c=$('c'),T=k=>x.tot[k]||0;c.replaceChildren();const N=el('div',null,'n');for(const [k,t] of [['visita','entraram no site'],['peca','peças abertas'],['comprar','cliques em comprar']]){const q=el('div');q.append(el('b',T(k),'g'),el('span',t));N.append(q)}c.append(N);
+ const mx=Math.max(1,...x.pecas.map(p=>p.vista));c.append(bloco('peças mais vistas',x.pecas.map(p=>linha(NOME(p.peca),pl(p.vista,'vista','vistas'),pl(p.comprar,'clique em comprar','cliques em comprar')+(p.comp?', '+pl(p.comp,'compartilhamento','compartilhamentos'):''),p.vista/mx*100)),'ninguém abriu uma peça ainda.'));
+ if(n>1){const s=el('section');s.append(el('h2','visitas por dia'));const g=el('div',null,'gr'),m=Math.max(1,...x.serie.map(v=>v[1]));x.serie.forEach(([d,v])=>{const b=el('div'),i=el('i');i.style.height=v/m*82+'%';b.title=d+': '+v;if(v&&n<=7)b.append(el('span',v));b.append(i);g.append(b)});const f=d=>d.slice(8)+'/'+d.slice(5,7),e=el('div',null,'ex');e.append(el('span',f(x.serie[0][0])),el('span','hoje'));s.append(g,e);c.append(s)}
+ const D=el('div',null,'d2'),tv=Math.max(1,T('visita'));D.append(bloco('de onde vieram',x.org.map(o=>linha(o.origem,o.n,null,o.n/tv*100))),bloco('aparelho',x.cel.map(o=>linha(o.cel?'celular':'computador',o.n,null,o.n/tv*100))));c.append(D);
+ const V={peca:'viu ',comprar:'clicou em comprar ',compartilhar:'compartilhou '};c.append(bloco('últimas visitas',x.ult.map(u=>linha(new Date(u.t).toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}),(u.cel?'celular':'computador')+', '+u.origem,(u.fez||'').split(',').filter(Boolean).map(z=>{const [a,b]=z.split(':');return b?V[a]+NOME(b):'abriu o whatsapp'}).join('; ')||'só olhou a página inicial')),'ninguém entrou ainda nesse período.'));
+ c.append(el('p','as visitas são anônimas: dá pra ver o que a pessoa fez, mas não quem ela é. este aparelho não entra na conta. "direto" é quem digitou o endereço ou veio de um app que não informa a origem.','nota'))}
+$('f').onsubmit=async e=>{e.preventDefault();aviso('');const r=await fetch('/api/painel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({senha:$('s').value})}),x=await r.json().catch(()=>({}));if(r.ok){$('s').value='';abre()}else if(x.falta)falta(x.falta);else aviso(r.status==429?'muitas tentativas erradas. espera 15 minutos.':'senha errada.')};
+$('sair').onclick=async()=>{await fetch('/api/painel',{method:'DELETE'});tela('f')};document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{n=+b.dataset.n;abre()});abre();
+}</script></body></html>
